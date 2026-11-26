@@ -83,8 +83,10 @@ export default function Header() {
 
 
               <div className="grid grid-cols-2 gap-2">
-                <DropdownMenuItem className={itemStyle}>
-                  <UserRoundIcon size={24} className="transition-colors duration-200 group-hover:text-white text-brand-indigo" />
+                <DropdownMenuItem asChild className={itemStyle}>
+                  <Link href="/profile">
+                    <UserRoundIcon size={24} className="transition-colors duration-200 group-hover:text-white text-brand-indigo" />
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem className={itemStyle}>
                   <ShoppingBagIcon size={24} className="transition-colors duration-200 group-hover:text-white text-brand-indigo" />
