@@ -3,7 +3,7 @@
 import { auth } from "@/lib/Firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "sonner"
 
 import { useState } from "react";
 import Link from "next/link";
@@ -19,21 +19,66 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
 
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(cred.user, { displayName: nickname });
-      router.push("/");
+      const cred = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(cred.user, {
+        displayName: nickname,
+      });
+
+      router.push("/profile");
+      toast.success("Account successfully created", { position: "top-center", duration: 3000 });
     } catch (error) {
-      console.error(error);
-      setIsLoading(false);
+      // console.error("Sign Up Error:", error.code);
+
+      switch (error.code) {
+        case "auth/email-already-in-use":
+          toast.error("This email is already in use");
+          break;
+
+        case "auth/invalid-email":
+          toast.error("Invalid email address");
+          break;
+
+        case "auth/weak-password":
+          toast.error("Password is too weak");
+          break;
+
+        case "auth/operation-not-allowed":
+          toast.error("Email sign up is disabled");
+          break;
+
+        case "auth/too-many-requests":
+          toast.error("Too many attempts. Try again later");
+          break;
+
+        case "auth/network-request-failed":
+          toast.error("Network error. Check your internet connection");
+          break;
+
+        case "auth/user-disabled":
+          toast.error("This account has been disabled");
+          break;
+
+        default:
+          toast.error("Something went wrong. Please try again");
+          break;
+      }
     } finally {
       setIsLoading(false);
     }
   };
+
+
 
   const inputClass =
     "w-full px-5 py-3.5 rounded-xl outline-none transition-all border border-brand-violet/40 dark:border-white/15 bg-brand-violet/5 dark:bg-white/5 text-foreground placeholder:text-muted-foreground/40 focus:border-brand-blue/70 dark:focus:border-brand-violet/60 focus:ring-4 focus:ring-brand-blue/10 dark:focus:ring-brand-violet/10";
@@ -171,11 +216,8 @@ export default function SignUpPage() {
                     className={inputClass}
                   />
 
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute cursor-pointer right-4 top-1/2 -translate-y-1/2"
-                  >
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover:scale-110 transition-all duration-200 absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand-cyan transition-colors">
+
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>

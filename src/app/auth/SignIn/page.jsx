@@ -3,16 +3,73 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { auth } from "@/lib/Firebase";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function SignInPage() {
+  const router = useRouter(); 
+  const [email, setEmail] = useState(""); 
+  const [password, setPassword] = useState(""); 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 2000);
-  };
+  try {
+    const cred = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    toast.success("Successfully signed in");
+
+    router.push("/profile");
+  } catch (error) {
+    console.error("Sign In Error:", error.code);
+
+    switch (error.code) {
+      case "auth/invalid-credential":
+        toast.error("Invalid email or password");
+        break;
+
+      // case "auth/user-not-found":
+      //   toast.error("User not found");
+      //   break;
+
+      case "auth/wrong-password":
+        toast.error("Incorrect password");
+        break;
+
+      case "auth/user-disabled":
+        toast.error("This account has been disabled");
+        break;
+
+      case "auth/too-many-requests":
+        toast.error("Too many attempts. Try again later");
+        break;
+
+      case "auth/network-request-failed":
+        toast.error("Network error. Check your internet connection");
+        break;
+
+      case "auth/invalid-email":
+        toast.error("Invalid email address");
+        break;
+
+      default:
+        toast.error("Something went wrong. Please try again");
+        break;
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   const oauthClass = "flex items-center cursor-pointer justify-center gap-2.5 py-3 rounded-xl border border-brand-violet/20 dark:border-white/8 bg-brand-violet/8 dark:bg-white/5 text-foreground hover:bg-brand-violet/15 dark:hover:bg-white/8 hover:border-brand-violet/40 dark:hover:border-white/15 hover:-translate-y-0.5 transition-all duration-200 shadow-sm";
 
@@ -110,7 +167,7 @@ export default function SignInPage() {
                 <label className="text-[11px] font-semibold ml-0.5 uppercase tracking-widest text-muted-foreground transition-colors group-focus-within:text-brand-blue dark:group-focus-within:text-brand-cyan">
                   Email
                 </label>
-                <input required type="email" placeholder="name@aletheia.com" className={inputClass} />
+                <input required type="email" placeholder="name@aletheia.com" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
 
               <div className="space-y-1.5 group">
@@ -123,8 +180,8 @@ export default function SignInPage() {
                   </Link>
                 </div>
                 <div className="relative">
-                  <input required type={showPassword ? "text" : "password"} placeholder="••••••••••" className={inputClass} />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
+                  <input required type={showPassword ? "text" : "password"} placeholder="••••••••••" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover:scale-110 transition-all duration-200 absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand-cyan transition-colors">
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
                 </div>
