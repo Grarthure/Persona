@@ -20,14 +20,14 @@ export default function RootLayout({ children }) {
         <Wrapper>
           {/* <ContextMenuComponent> */}
           {/* <DevToolsBlocker> */}
-          {/* <SmoothScroll> */}
+          <SmoothScroll>
             <Toaster position="top-center" duration={3000} />
             <Header />
             <main>
               {children}
             </main>
             <Footer />
-          {/* </SmoothScroll> */}
+          </SmoothScroll>
           {/* </DevToolsBlocker> */}
           {/* </ContextMenuComponent> */}
         </Wrapper>
