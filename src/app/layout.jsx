@@ -4,7 +4,7 @@ import Header from "@/components/layouts/header/page";
 import Footer from "@/components/layouts/footers/page";
 import { cn } from "@/lib/utils";
 import Wrapper from "@/components/wrapper";
-// import SmoothScroll from "@/components/smooth-scroll";
+import SmoothScroll from "@/components/smooth-scroll";
 import { Toaster } from "@/components/ui/sonner"
 
 // import DevToolsBlocker from "@/components/block-devtools";
