@@ -4,7 +4,7 @@ import Header from "@/components/layouts/header/page";
 import Footer from "@/components/layouts/footers/page";
 import { cn } from "@/lib/utils";
 import Wrapper from "@/components/wrapper";
-import SmoothScroll from "@/components/smooth-scroll";
+// import SmoothScroll from "@/components/smooth-scroll";
 import { Toaster } from "@/components/ui/sonner"
 
 // import DevToolsBlocker from "@/components/block-devtools";
@@ -20,14 +20,14 @@ export default function RootLayout({ children }) {
         <Wrapper>
           {/* <ContextMenuComponent> */}
           {/* <DevToolsBlocker> */}
-          <SmoothScroll>
+          {/* <SmoothScroll> */}
             <Toaster position="top-center" duration={3000} />
             <Header />
             <main>
               {children}
             </main>
             <Footer />
-          </SmoothScroll>
+          {/* </SmoothScroll> */}
           {/* </DevToolsBlocker> */}
           {/* </ContextMenuComponent> */}
         </Wrapper>

@@ -263,7 +263,7 @@ function Card({ children, className = "" }) {
     <div
       className={`rounded-2xl bg-gradient-to-br from-brand-violet/50 via-brand-blue/30 to-brand-cyan/20 p-px shadow-[0_0_50px_rgba(114,9,183,0.15)] dark:from-brand-violet/60 dark:via-brand-blue/30 dark:to-brand-cyan/30 dark:shadow-[0_0_80px_rgba(114,9,183,0.25),0_30px_60px_rgba(0,0,0,0.5)] ${className}`}
     >
-      <div className="relative h-full overflow-hidden rounded-2xl bg-white/80 p-6 backdrop-blur-2xl transition-all duration-300 dark:bg-[rgba(10,8,40,0.75)]">
+      <div className="relative h-full overflow-hidden rounded-2xl bg-white/95 p-6  transition-all duration-300 dark:bg-[rgba(10,8,40,0.75)]">
         <div className="absolute left-[15%] right-[15%] top-0 h-px bg-gradient-to-r from-transparent via-brand-violet/30 to-transparent dark:via-white/15" />
         {children}
       </div>

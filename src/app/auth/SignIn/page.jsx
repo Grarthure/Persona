@@ -30,7 +30,7 @@ const handleSubmit = async (e) => {
 
     router.push("/profile");
   } catch (error) {
-    console.error("Sign In Error:", error.code);
+    // console.error("Sign In Error:", error.code);
 
     switch (error.code) {
       case "auth/invalid-credential":

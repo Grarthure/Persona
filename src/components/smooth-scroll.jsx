@@ -8,7 +8,7 @@ export default function SmoothScroll({ children }) {
       root 
       options={{ 
         lerp: 0.1, 
-        duration: 1.2, 
+        duration: 1, 
         smoothWheel: true,
         wheelMultiplier: 1 // This prevents the "fast" bug
       }}
