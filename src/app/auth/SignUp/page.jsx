@@ -50,6 +50,14 @@ export default function SignUpPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const failed = PASSWORD_RULES.filter((r) => !r.test(password))
+    if (failed.length) {
+      toast.error(`Password: ${failed.map((r) => r.label.toLowerCase()).join(", ")}`)
+      return
+    }
+
+
     setIsLoading(true);
 
     try {
@@ -67,19 +75,27 @@ export default function SignUpPage() {
       toast.success("Account successfully created", { position: "top-center", duration: 3000 });
       router.push(`/users/${publicId}/profile`);
 
-      toast.success("Account successfully created", { position: "top-center", duration: 3000 });
-      router.push(`/users/${uid}/profile`);
+      // if (!publicId) throw new Error("profile-not-created")
+      toast.success("Account successfully created", { position: "top-center", duration: 3000 })
+      router.push(`/users/${publicId}/profile`)
     } catch (error) {
-      alert(error.code + " | " + error.message)   // vaqtincha
+      if (auth.currentUser) await auth.currentUser.delete().catch(() => { })
       switch (error.code) {
-        // ...your existing cases stay exactly the same
+        case "auth/password-does-not-meet-requirements":
+          toast.error("Password must include an uppercase letter and a number")
+          break
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-
+  const PASSWORD_RULES = [
+    { id: "len", label: "At least 8 characters", test: (p) => p.length >= 8 },
+    { id: "upper", label: "One uppercase letter (A-Z)", test: (p) => /[A-Z]/.test(p) },
+    { id: "lower", label: "One lowercase letter (a-z)", test: (p) => /[a-z]/.test(p) },
+    { id: "num", label: "One number (0-9)", test: (p) => /\d/.test(p) },
+  ]
 
   const inputClass =
     "w-full px-5 py-3.5 rounded-xl outline-none transition-all border border-brand-violet/40 dark:border-white/15 bg-brand-violet/5 dark:bg-white/5 text-foreground placeholder:text-muted-foreground/40 focus:border-brand-blue/70 dark:focus:border-brand-violet/60 focus:ring-4 focus:ring-brand-blue/10 dark:focus:ring-brand-violet/10";

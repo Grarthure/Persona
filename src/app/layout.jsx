@@ -42,11 +42,6 @@ export const metadata = {
   description: "Show who you are",
   icons: {
     icon: '/Logo.png',
-    shortcut: '/shortcut-icon.png',
-    apple: '/Logo.png',
-    other: {
-      rel: 'apple-touch-icon-precomposed',
-      url: '/apple-touch-icon-precomposed.png',
-    },
+    apple: '/Logo.png', 
   },
 };
