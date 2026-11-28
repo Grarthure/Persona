@@ -55,7 +55,7 @@ export default function SignUpPage() {
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(cred.user, { displayName: nickname });
-      
+
       const publicId = await createProfile(cred.user.uid, {
         name: nickname,
         username: nickname.trim().toLowerCase().replace(/\s+/g, ""),
@@ -63,13 +63,14 @@ export default function SignUpPage() {
         bio: "", location: "", avatarUrl: "", bannerUrl: "",
         links: [], playlists: [], interests: [], blocks: [],
       });
-      
+
       toast.success("Account successfully created", { position: "top-center", duration: 3000 });
       router.push(`/users/${publicId}/profile`);
 
       toast.success("Account successfully created", { position: "top-center", duration: 3000 });
       router.push(`/users/${uid}/profile`);
     } catch (error) {
+      alert(error.code + " | " + error.message)   // vaqtincha
       switch (error.code) {
         // ...your existing cases stay exactly the same
       }
