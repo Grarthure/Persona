@@ -63,7 +63,7 @@ export const ProfileHero = memo(function ProfileHero({
   return (
     <section className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828]">
       {/* Banner */}
-      <div className="relative aspect-[5/2] max-h-[340px] w-full bg-gradient-to-br from-brand-violet via-brand-blue to-brand-rose sm:aspect-[4/1]">
+      <div className="relative aspect-5/2 max-h-85 w-full bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose sm:aspect-4/1">
         {profile.banner && <img src={profile.banner} alt="" className="h-full w-full object-cover" />}
         <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
           <button type="button" onClick={() => bannerInput.current?.click()} className={overlayBtn}>
@@ -94,7 +94,7 @@ export const ProfileHero = memo(function ProfileHero({
               type="button"
               aria-label="Change avatar"
               onClick={() => avatarInput.current?.click()}
-              className="group relative block h-28 w-28 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-brand-rose via-brand-violet to-brand-blue dark:border-[#0a0828] sm:h-40 sm:w-40"
+              className="group relative block h-28 w-28 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue dark:border-[#0a0828] sm:h-40 sm:w-40"
             >
               {profile.avatar ? (
                 <img src={profile.avatar} alt="" className="h-full w-full object-cover" />
@@ -245,7 +245,7 @@ function EditProfileModal({ profile, onClose, onSave }) {
           <input className={inputCls} value={form.location} onChange={set("location")} maxLength={40} />
         </Field>
         <Field label={`Bio (${form.bio.length}/160)`}>
-          <textarea className={`${inputCls} min-h-[96px] resize-none`} value={form.bio} onChange={set("bio")} maxLength={160} />
+          <textarea className={`${inputCls} min-h-24 resize-none`} value={form.bio} onChange={set("bio")} maxLength={160} />
         </Field>
         <div className="grid grid-cols-2 gap-3 pt-1">
           <button type="button" onClick={onClose} className={`${ghostBtn} w-full`}>
@@ -330,7 +330,7 @@ function PlaylistCard({ item, editing, onRemove }) {
         rel="noreferrer"
         className="group relative flex items-center gap-4 rounded-xl border border-brand-violet/20 bg-brand-violet/5 p-3 pr-14 transition-colors hover:bg-brand-violet/10 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
       >
-        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-[#1DB954] to-[#0b5d29]">
+        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-linear-to-br from-[#1DB954] to-[#0b5d29]">
           {meta?.cover && <img src={meta.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />}
         </div>
         <div className="min-w-0">
@@ -379,7 +379,7 @@ export const PlaylistsCard = memo(function PlaylistsCard({ playlists, onAdd, onR
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="flex min-h-[104px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-brand-violet/40 text-sm font-medium text-brand-violet transition-colors hover:bg-brand-violet/10 dark:text-brand-textc"
+            className="flex min-h-26 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-brand-violet/40 text-sm font-medium text-brand-violet transition-colors hover:bg-brand-violet/10 dark:text-brand-textc"
           >
             <Plus size={16} />
             Add playlist
@@ -598,7 +598,7 @@ function BlockModal({ block, onClose, onSave, onDelete, onNotify }) {
               type="button"
               onClick={() => setForm((f) => ({ ...f, type: t }))}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest transition-colors ${form.type === t
-                  ? "bg-gradient-to-r from-brand-rose via-brand-violet to-brand-blue text-white"
+                  ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white"
                   : "bg-brand-violet/10 text-muted-foreground hover:text-foreground"
                 }`}
             >
@@ -610,7 +610,7 @@ function BlockModal({ block, onClose, onSave, onDelete, onNotify }) {
 
         <Field label={`Text (${form.text.length}/120)`}>
           <textarea
-            className={`${inputCls} min-h-[88px] resize-none`}
+            className={`${inputCls} min-h-22 resize-none`}
             value={form.text}
             maxLength={120}
             autoFocus

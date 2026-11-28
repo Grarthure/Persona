@@ -141,7 +141,7 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-[1500px] space-y-6">
+      <div className="mx-auto w-full max-w-375 space-y-6">
         <ProfileHero
           profile={profile}
           links={links}

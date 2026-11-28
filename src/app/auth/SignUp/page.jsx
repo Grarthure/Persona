@@ -93,21 +93,21 @@ export default function SignUpPage() {
 
       {/* Orbs */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full bg-brand-violet/20 dark:bg-brand-violet/30 blur-[100px]" />
-        <div className="absolute -bottom-32 -right-32 w-[450px] h-[450px] rounded-full bg-brand-blue/15 dark:bg-brand-blue/25 blur-[100px]" />
-        <div className="absolute top-1/3 right-1/4 w-[250px] h-[250px] rounded-full bg-brand-rose/10 dark:bg-brand-rose/15 blur-[80px]" />
+        <div className="absolute -top-32 -left-32 w-125 h-125 rounded-full bg-brand-violet/20 dark:bg-brand-violet/30 blur-[100px]" />
+        <div className="absolute -bottom-32 -right-32 w-112.5 h-112.5 rounded-full bg-brand-blue/15 dark:bg-brand-blue/25 blur-[100px]" />
+        <div className="absolute top-1/3 right-1/4 w-62.5 h-62.5 rounded-full bg-brand-rose/10 dark:bg-brand-rose/15 blur-[80px]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-[410px]">
+      <div className="relative z-10 w-full max-w-102.5">
 
         {/* Brand */}
         <div className="text-center mb-10">
           <Link href="/">
             <div className="inline-flex flex-col items-center gap-2 cursor-pointer group">
-              <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-gradient-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent group-hover:to-foreground/70 transition-all">
+              <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-linear-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent group-hover:to-foreground/70 transition-all">
                 Persona
               </span>
-              <span className="w-12 h-px bg-gradient-to-r from-transparent via-brand-violet to-transparent" />
+              <span className="w-12 h-px bg-linear-to-r from-transparent via-brand-violet to-transparent" />
             </div>
           </Link>
 
@@ -117,10 +117,10 @@ export default function SignUpPage() {
         </div>
 
         {/* Card */}
-        <div className="p-px rounded-2xl bg-gradient-to-br from-brand-violet/50 via-brand-blue/30 to-brand-cyan/20 dark:from-brand-violet/60 dark:via-brand-blue/30 dark:to-brand-cyan/30 shadow-[0_0_50px_rgba(114,9,183,0.15)] dark:shadow-[0_0_80px_rgba(114,9,183,0.25),0_30px_60px_rgba(0,0,0,0.5)]">
+        <div className="p-px rounded-2xl bg-linear-to-br from-brand-violet/50 via-brand-blue/30 to-brand-cyan/20 dark:from-brand-violet/60 dark:via-brand-blue/30 dark:to-brand-cyan/30 shadow-[0_0_50px_rgba(114,9,183,0.15)] dark:shadow-[0_0_80px_rgba(114,9,183,0.25),0_30px_60px_rgba(0,0,0,0.5)]">
           <div className="backdrop-blur-2xl rounded-2xl p-7 bg-white/80 dark:bg-[rgba(10,8,40,0.75)] relative overflow-hidden transition-all duration-300">
 
-            <div className="absolute top-0 left-[15%] right-[15%] h-px bg-gradient-to-r from-transparent via-brand-violet/30 dark:via-white/15 to-transparent" />
+            <div className="absolute top-0 left-[15%] right-[15%] h-px bg-linear-to-r from-transparent via-brand-violet/30 dark:via-white/15 to-transparent" />
 
             {/* Badge */}
             <div className="flex justify-center mb-6">
@@ -216,7 +216,7 @@ export default function SignUpPage() {
                     className={inputClass}
                   />
 
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover:scale-110 transition-all duration-200 absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand-cyan transition-colors">
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="hover:scale-110 transition-all duration-200 absolute cursor-pointer right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand-cyan">
 
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
