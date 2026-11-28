@@ -1,16 +1,20 @@
 "use client";
 
-import { auth } from "@/lib/Firebase";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+// import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner"
-
 import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { auth, db } from "@/lib/firebase";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { generatePublicId } from "@/lib/publicId";
+
 
 export default function SignUpPage() {
   const router = useRouter();
+
 
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,59 +23,55 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
 
 
+  async function createProfile(uid, profileData) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const publicId = generatePublicId();
+      try {
+        await runTransaction(db, async (tx) => {
+          const idRef = doc(db, "publicIds", publicId);
+          if ((await tx.get(idRef)).exists()) throw new Error("taken");
+
+          tx.set(idRef, { uid });
+          tx.set(doc(db, "users", uid), {
+            ...profileData,
+            publicId,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        });
+        return publicId;
+      } catch (e) {
+        if (e.message !== "taken") throw e; // band bo'lsa qayta urinadi
+      }
+    }
+    throw new Error("Could not generate ID");
+  }
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      const cred = await createUserWithEmailAndPassword(
-        auth,
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: nickname });
+      
+      const publicId = await createProfile(cred.user.uid, {
+        name: nickname,
+        username: nickname.trim().toLowerCase().replace(/\s+/g, ""),
         email,
-        password
-      );
-
-      await updateProfile(cred.user, {
-        displayName: nickname,
+        bio: "", location: "", avatarUrl: "", bannerUrl: "",
+        links: [], playlists: [], interests: [], blocks: [],
       });
-
-      router.push("/profile");
+      
       toast.success("Account successfully created", { position: "top-center", duration: 3000 });
+      router.push(`/users/${publicId}/profile`);
+
+      toast.success("Account successfully created", { position: "top-center", duration: 3000 });
+      router.push(`/users/${uid}/profile`);
     } catch (error) {
-      // console.error("Sign Up Error:", error.code);
-
       switch (error.code) {
-        case "auth/email-already-in-use":
-          toast.error("This email is already in use");
-          break;
-
-        case "auth/invalid-email":
-          toast.error("Invalid email address");
-          break;
-
-        case "auth/weak-password":
-          toast.error("Password is too weak");
-          break;
-
-        case "auth/operation-not-allowed":
-          toast.error("Email sign up is disabled");
-          break;
-
-        case "auth/too-many-requests":
-          toast.error("Too many attempts. Try again later");
-          break;
-
-        case "auth/network-request-failed":
-          toast.error("Network error. Check your internet connection");
-          break;
-
-        case "auth/user-disabled":
-          toast.error("This account has been disabled");
-          break;
-
-        default:
-          toast.error("Something went wrong. Please try again");
-          break;
+        // ...your existing cases stay exactly the same
       }
     } finally {
       setIsLoading(false);

@@ -1,57 +1,94 @@
-// ProfilePage.jsx: umumiy holat va handlerlar. Dizayn bo'limlari profile-sections.jsx da.
+// ProfilePage.jsx
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { STORAGE_KEY, makeInitial, uid, usePersisted } from "./profile-lib"
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore"
+import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage"
+import { onAuthStateChanged } from "firebase/auth"
+import { auth, db, storage } from "@/lib/firebase"
+import { uid as makeId } from "./profile-lib"   // ID generator, nomi o'zgardi
 import { Toast } from "./profile-ui"
 import { BlocksCard, InterestsCard, PlaylistsCard, ProfileHero } from "./profile-sections"
+import { useProfile } from "@/hooks/useProfile"
+import { useParams } from "next/navigation"
 
 export default function ProfilePage() {
-  const [data, setData] = usePersisted(STORAGE_KEY, makeInitial)
+  const { uid: publicId } = useParams()
+  const { profile: data, error, loading } = useProfile(publicId)
   const [toast, setToast] = useState(null)
+  const [viewerId, setViewerId] = useState(null)
 
-  const notify = useCallback((msg) => setToast({ id: uid(), msg }), [])
+  const userId = data?.id
+  const isOwner = viewerId === userId
+
+  // kim kirgan? (faqat egasi tahrirlay olsin)
+  useEffect(() => onAuthStateChanged(auth, (u) => setViewerId(u?.uid ?? null)), [])
+
+  const notify = useCallback((msg) => setToast({ id: makeId(), msg }), [])
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 2400)
     return () => clearTimeout(t)
   }, [toast])
 
-  const { profile, interests, links, blocks, playlists } = data
+  const links = data?.links ?? []
+  const playlists = data?.playlists ?? []
+  const interests = data?.interests ?? []
+  const blocks = data?.blocks ?? []
+
+  // Firestore'ga yozish uchun bitta umumiy funksiya
+  const update = useCallback(
+    async (patch) => {
+      try {
+        await updateDoc(doc(db, "users", userId), { ...patch, updatedAt: serverTimestamp() })
+        return true
+      } catch {
+        notify("Couldn't save. Try again")
+        return false
+      }
+    },
+    [userId, notify]
+  )
 
   /* ----- Profile ----- */
   const saveProfile = useCallback(
-    (form) => {
-      setData((d) => ({
-        ...d,
-        profile: {
-          ...d.profile,
-          name: form.name.trim() || d.profile.name,
-          username: form.username.trim().replace(/^@/, "") || d.profile.username,
-          email: form.email.trim(),
-          location: form.location.trim(),
-          bio: form.bio.trim(),
-        },
-      }))
-      notify("Profile saved")
+    async (form) => {
+      const ok = await update({
+        name: form.name?.trim() || data?.name || "",
+        username: form.username?.replace(/^@/, "") || data?.username || "",
+        email: form.email,
+        location: form.location,
+        bio: form.bio,
+      })
+      if (ok) notify("Profile saved")
     },
-    [setData, notify]
+    [update, data, notify]
   )
 
-  // kind = "banner" | "avatar"; src = kesilgan data URL yoki "" (o'chirish); colors = banner ranglari
+  // kind = "banner" | "avatar"; src = data URL yoki "" (o'chirish)
   const changeImage = useCallback(
-    (kind, src, colors) => {
-      setData((d) => ({
-        ...d,
-        profile: {
-          ...d.profile,
-          [kind]: src,
-          ...(kind === "banner" ? { bannerColors: src ? colors || null : null } : {}),
-        },
-      }))
-      notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : "Banner removed")
+    async (kind, src, colors) => {
+      const field = `${kind}Url` // avatarUrl | bannerUrl
+      try {
+        const r = ref(storage, `users/${userId}/${kind}`)
+        let patch
+        if (src) {
+          await uploadString(r, src, "data_url")
+          patch = { [field]: await getDownloadURL(r) }
+        } else {
+          await deleteObject(r).catch(() => { })
+          patch = { [field]: "" }
+        }
+        if (kind === "banner") patch.bannerColors = src ? colors || null : null
+
+        if (await update(patch)) {
+          notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : "Banner removed")
+        }
+      } catch {
+        notify("Image upload failed")
+      }
     },
-    [setData, notify]
+    [userId, update, notify]
   )
 
   const share = useCallback(async () => {
@@ -64,58 +101,43 @@ export default function ProfilePage() {
   }, [notify])
 
   /* ----- Links ----- */
-  const addLink = useCallback(
-    (label, url) => setData((d) => ({ ...d, links: [...d.links, { id: uid(), label, url }] })),
-    [setData]
-  )
-  const removeLink = useCallback(
-    (id) => setData((d) => ({ ...d, links: d.links.filter((l) => l.id !== id) })),
-    [setData]
-  )
+  const addLink = (label, url) => update({ links: [...links, { id: makeId(), label, url }] })
+  const removeLink = (id) => update({ links: links.filter((l) => l.id !== id) })
 
-  /* ----- Playlists (maksimum 3) ----- */
-  const addPlaylist = useCallback(
-    (item) => setData((d) => (d.playlists.length >= 3 ? d : { ...d, playlists: [...d.playlists, item] })),
-    [setData]
-  )
-  const removePlaylist = useCallback(
-    (id) => setData((d) => ({ ...d, playlists: d.playlists.filter((p) => p.id !== id) })),
-    [setData]
-  )
+  /* ----- Playlists (max 3) ----- */
+  const addPlaylist = (item) => {
+    if (playlists.length >= 3) return
+    return update({ playlists: [...playlists, item] })
+  }
+  const removePlaylist = (id) => update({ playlists: playlists.filter((p) => p.id !== id) })
 
   /* ----- Interests ----- */
-  const addInterest = useCallback(
-    (tag) => setData((d) => ({ ...d, interests: [...d.interests, tag] })),
-    [setData]
-  )
-  const removeInterest = useCallback(
-    (tag) => setData((d) => ({ ...d, interests: d.interests.filter((i) => i !== tag) })),
-    [setData]
-  )
+  const addInterest = (tag) => update({ interests: [...interests, tag] })
+  const removeInterest = (tag) => update({ interests: interests.filter((i) => i !== tag) })
 
   /* ----- Blocks ----- */
-  const saveBlock = useCallback(
-    (form, existing) => {
-      const block = {
-        id: existing?.id || uid(),
-        type: form.type,
-        text: form.text.trim(),
-        url: form.type === "Link" ? form.url.trim() : "",
-      }
-      setData((d) => ({
-        ...d,
-        blocks: existing ? d.blocks.map((b) => (b.id === existing.id ? block : b)) : [...d.blocks, block],
-      }))
-    },
-    [setData]
-  )
-  const deleteBlock = useCallback(
-    (id) => {
-      setData((d) => ({ ...d, blocks: d.blocks.filter((b) => b.id !== id) }))
-      notify("Block deleted")
-    },
-    [setData, notify]
-  )
+  const saveBlock = (form, existing) => {
+    const block = {
+      id: existing?.id || makeId(),
+      type: form.type,
+      text: form.text.trim(),
+      url: form.type === "Link" ? form.url.trim() : "",
+    }
+    return update({
+      blocks: existing ? blocks.map((b) => (b.id === existing.id ? block : b)) : [...blocks, block],
+    })
+  }
+  const deleteBlock = async (id) => {
+    if (await update({ blocks: blocks.filter((b) => b.id !== id) })) notify("Block deleted")
+  }
+
+  /* ----- Hamma hooklardan KEYIN return ----- */
+  if (loading) return <p className="pt-32 text-center text-white">Loading...</p>
+  if (error) return <p className="pt-32 text-center text-white">Error: {error.message}</p>
+  if (data === false) return <p className="pt-32 text-center text-white">User not found</p>
+
+  // eski komponentlar `avatar` / `banner` kutadi, shuning uchun moslab beramiz
+  const profile = { ...data, avatar: data.avatarUrl, banner: data.bannerUrl }
 
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground sm:px-6 lg:px-10">
@@ -123,9 +145,8 @@ export default function ProfilePage() {
         <ProfileHero
           profile={profile}
           links={links}
-          followers={data.followers}
-          following={data.following}
           blocksCount={blocks.length}
+          readOnly={!isOwner}
           onSave={saveProfile}
           onImage={changeImage}
           onShare={share}
@@ -134,12 +155,12 @@ export default function ProfilePage() {
           onRemoveLink={removeLink}
         />
 
-        <PlaylistsCard playlists={playlists} onAdd={addPlaylist} onRemove={removePlaylist} onNotify={notify} />
+        <PlaylistsCard playlists={playlists} readOnly={!isOwner} onAdd={addPlaylist} onRemove={removePlaylist} onNotify={notify} />
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <InterestsCard interests={interests} onAdd={addInterest} onRemove={removeInterest} onNotify={notify} />
+          <InterestsCard interests={interests} readOnly={!isOwner} onAdd={addInterest} onRemove={removeInterest} onNotify={notify} />
           <div className="lg:col-span-2">
-            <BlocksCard blocks={blocks} onSave={saveBlock} onDelete={deleteBlock} onNotify={notify} />
+            <BlocksCard blocks={blocks} readOnly={!isOwner} onSave={saveBlock} onDelete={deleteBlock} onNotify={notify} />
           </div>
         </div>
       </div>
