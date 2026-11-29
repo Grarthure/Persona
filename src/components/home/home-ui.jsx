@@ -2,8 +2,8 @@
 "use client"
 
 import Link from "next/link"
+import { motion } from "motion/react"
 import { primaryBtn, ghostBtn } from "@/components/profile/profile-ui"
-import { useInView } from "./home-lib"
 
 export const CONTAINER = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10"
 
@@ -19,9 +19,7 @@ export function SectionHeading({ eyebrow, title, text, align = "center" }) {
   return (
     <div className={`mb-12 max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}>
       {eyebrow && (
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-blue dark:text-brand-cyan">
-          {eyebrow}
-        </p>
+        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.25em] text-brand-blue dark:text-brand-cyan">{eyebrow}</p>
       )}
       <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
       {text && <p className="mt-4 text-base leading-relaxed text-muted-foreground">{text}</p>}
@@ -29,19 +27,18 @@ export function SectionHeading({ eyebrow, title, text, align = "center" }) {
   )
 }
 
-/** Ekranga kirganda yumshoq paydo bo'ladi (faqat opacity + transform: GPU'da ishlaydi) */
+/** Ekranga kirganda yumshoq paydo bo'ladi. "Reduced motion" HomePage'dagi MotionConfig orqali hurmat qilinadi. */
 export function Reveal({ children, delay = 0, className = "" }) {
-  const [ref, visible] = useInView()
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: visible ? `${delay}ms` : "0ms" }}
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      } ${className}`}
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.6, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
     >
       {children}
-    </div>
+    </motion.div>
   )
 }
 
@@ -56,14 +53,26 @@ export function CtaLink({ href, variant = "primary", children, className = "" })
   )
 }
 
-/** Foiz ko'rsatkichi: transform bilan to'ladi (layout'ni qayta hisoblamaydi) */
-export function Meter({ value }) {
+/**
+ * Cheksiz marquee: toza CSS (transform), JS ishlamaydi.
+ * Ro'yxat ikki marta chiziladi va -50% ga suriladi: shuning uchun tutashuv ko'rinmaydi.
+ * Hover'da to'xtaydi; "reduced motion" da animatsiya o'rniga qo'lda scroll.
+ */
+export function Marquee({ children, reverse = false, duration = 50 }) {
   return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-brand-violet/10 dark:bg-white/10">
+    <div className="group overflow-hidden motion-reduce:overflow-x-auto">
+      <style>{`@keyframes persona-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
       <div
-        className="h-full w-full origin-left rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue transition-transform duration-500 ease-out"
-        style={{ transform: `scaleX(${value / 100})` }}
-      />
+        style={{ animationDuration: `${duration}s` }}
+        className={`flex w-max animate-[persona-marquee_linear_infinite] will-change-transform group-hover:paused motion-reduce:animate-none ${
+          reverse ? "shimmer-reverse" : ""
+        }`}
+      >
+        <ul className="flex shrink-0 gap-4 pr-4">{children}</ul>
+        <ul className="flex shrink-0 gap-4 pr-4" aria-hidden="true">
+          {children}
+        </ul>
+      </div>
     </div>
   )
 }

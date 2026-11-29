@@ -41,11 +41,11 @@ export default function Notification() {
 
 
   const notifications = [
-    { name: "Jordan P.", msg: "requested to follow", time: "2m", unread: true, initials: "JP", color: "from-[#6366f1] to-[#a855f7]" },
+    { name: "Jordan P.", msg: "requested to follow", time: "2m", unread: true, initials: "JP", color: "from-[#6366f1] to-brand-textc" },
     { name: "Casey W.", msg: "commented on profile", time: "1h", unread: true, initials: "CW", color: "from-[#ec4899] to-[#f43f5e]" },
     { name: "Riley M.", msg: "started following", time: "3h", unread: false, initials: "RM", color: "from-[#0ea5e9] to-[#6366f1]" },
     { name: "Morgan L.", msg: "personality match", time: "5h", unread: false, initials: "ML", color: "from-[#10b981] to-[#0ea5e9]" },
-    { name: "Jordan P.", msg: "requested to follow", time: "2m", unread: true, initials: "JP", color: "from-[#6366f1] to-[#a855f7]" },
+    { name: "Jordan P.", msg: "requested to follow", time: "2m", unread: true, initials: "JP", color: "from-[#6366f1] to-brand-textc" },
     { name: "Casey W.", msg: "commented on profile", time: "1h", unread: true, initials: "CW", color: "from-[#ec4899] to-[#f43f5e]" },
     { name: "Riley M.", msg: "started following", time: "3h", unread: false, initials: "RM", color: "from-[#0ea5e9] to-[#6366f1]" },
   ];

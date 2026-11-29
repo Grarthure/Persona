@@ -31,7 +31,7 @@ const ContextMenuSubContent = React.forwardRef(({ className, ...props }, ref) =>
   <ContextMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-[10000] min-w-[10rem] h-auto p-2 rounded-xl border border-brand-violet/40 bg-brand-indigo/20  dark:bg-[rgba(10,8,40,0.95)] backdrop-blur-sm animate-in fade-in zoom-in-95 duration-150 " +
+      "z-10000 min-w-40 h-auto p-2 rounded-xl border border-brand-violet/40 bg-brand-indigo/20  dark:bg-[rgba(10,8,40,0.95)] backdrop-blur-sm animate-in fade-in zoom-in-95 duration-150 " +
       "shadow-[0_25px_30px_-10px_rgba(58,12,163,0.5),0_10px_10px_-15px_rgba(0,0,0,0.6)]", // <--- SIZNING SHADOW
       className
     )}
@@ -45,7 +45,7 @@ const ContextMenuContent = React.forwardRef(({ className, ...props }, ref) => (
     <ContextMenuPrimitive.Content
       ref={ref}
       className={cn(
-        "z-[9999] min-w-[16rem] h-auto p-2 rounded-xl border border-brand-violet/40 dark:border-brand-textc/20 bg-white/95 dark:bg-[rgba(10,8,40,0.95)] backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150 " +
+        "z-9999 min-w-[16rem] h-auto p-2 rounded-xl border border-brand-violet/40 dark:border-brand-textc/20 bg-white/95 dark:bg-[rgba(10,8,40,0.95)] backdrop-blur-2xl animate-in fade-in zoom-in-95 duration-150 " +
         "shadow-[0_15px_30px_-10px_rgba(58,12,163,0.5),0_10px_10px_-15px_rgba(0,0,0,0.6)]", // <--- SIZNING SHADOW
         className
       )}
@@ -58,7 +58,7 @@ const ContextMenuItem = React.forwardRef(({ className, ...props }, ref) => (
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-lg px-3 py-2 text-sm text-foreground/80 outline-none focus:bg-brand-violet/10 dark:focus:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-30",
+      "relative flex cursor-default select-none items-center rounded-lg px-3 py-2 text-sm text-foreground/80 outline-none focus:bg-brand-violet/10 dark:focus:bg-white/5 data-disabled:pointer-events-none data-disabled:opacity-30",
       className
     )}
     {...props} />
@@ -69,7 +69,7 @@ const ContextMenuRadioItem = React.forwardRef(({ className, children, ...props }
   <ContextMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground/80 outline-none focus:bg-brand-violet/10 dark:focus:bg-white/5 data-[disabled]:pointer-events-none data-[disabled]:opacity-30",
+      "relative flex cursor-default select-none items-center justify-between rounded-lg px-3 py-2 text-sm text-foreground/80 outline-none focus:bg-brand-violet/10 dark:focus:bg-white/5 data-disabled:pointer-events-none data-disabled:opacity-30",
       className
     )}
     {...props}>

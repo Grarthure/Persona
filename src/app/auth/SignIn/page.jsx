@@ -75,8 +75,8 @@ const handleSubmit = async (e) => {
 
   const inputClass = "w-full px-5 py-3.5 rounded-xl outline-none transition-all border border-brand-violet/40 dark:border-white/15 bg-brand-violet/5 dark:bg-white/5 text-foreground placeholder:text-muted-foreground/40 focus:border-brand-blue/70 dark:focus:border-brand-violet/60 focus:ring-4 focus:ring-brand-blue/10 dark:focus:ring-brand-violet/10";
 
-  // const submitClass = "w-full py-3.5 rounded-xl cursor-pointer font-semibold text-sm text-white transition-all active:scale-[0.98] bg-gradient-to-r from-brand-blue via-brand-violet to-brand-blue shadow-[0_8px_25px_rgba(67,97,238,0.35)] dark:shadow-[0_8px_30px_rgba(67,97,238,0.45)] hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center";
-  const submitClass = "w-full py-3.5 rounded-xl cursor-pointer font-semibold text-sm text-white transition-all active:scale-[0.98] bg-gradient-to-r from-brand-rose via-brand-violet to-brand-blue shadow-[0_8px_25px_rgba(114,9,183,0.4)] dark:shadow-[0_8px_30px_rgba(114,9,183,0.5),0_0_60px_rgba(67,97,238,0.2)] hover:opacity-90 hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(114,9,183,0.55)] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center";
+  // const submitClass = "w-full py-3.5 rounded-xl cursor-pointer font-semibold text-sm text-white transition-all active:scale-[0.98] bg-linear-to-r from-brand-blue via-brand-violet to-brand-blue shadow-[0_8px_25px_rgba(67,97,238,0.35)] dark:shadow-[0_8px_30px_rgba(67,97,238,0.45)] hover:opacity-90 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center";
+  const submitClass = "w-full py-3.5 rounded-xl cursor-pointer font-semibold text-sm text-white transition-all active:scale-[0.98] bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue shadow-[0_8px_25px_rgba(114,9,183,0.4)] dark:shadow-[0_8px_30px_rgba(114,9,183,0.5),0_0_60px_rgba(67,97,238,0.2)] hover:opacity-90 hover:-translate-y-0.5 hover:shadow-[0_12px_35px_rgba(114,9,183,0.55)] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center";
 
   return (
     <div className="relative min-h-screen w-full bg-background text-foreground flex items-center justify-center overflow-hidden p-4 transition-colors duration-300">
@@ -94,10 +94,10 @@ const handleSubmit = async (e) => {
         <div className="text-center mb-10">
           <Link href="/">
             <div className="inline-flex flex-col items-center gap-2 cursor-pointer group">
-              <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-gradient-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent group-hover:to-foreground/70 transition-all">
+              <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-linear-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent group-hover:to-foreground/70 transition-all">
                 Persona
               </span>
-              <span className="w-12 h-px bg-gradient-to-r from-transparent via-brand-violet to-transparent" />
+              <span className="w-12 h-px bg-linear-to-r from-transparent via-brand-violet to-transparent" />
             </div>
           </Link>
           <p className="text-sm text-muted-foreground/70 mt-4 tracking-[0.08em] font-light">
@@ -106,11 +106,11 @@ const handleSubmit = async (e) => {
         </div>
 
         {/* Card */}
-        <div className="p-px rounded-2xl bg-gradient-to-br from-brand-violet/50 via-brand-blue/30 to-brand-cyan/20 dark:from-brand-violet/60 dark:via-brand-blue/30 dark:to-brand-cyan/30 shadow-[0_0_50px_rgba(114,9,183,0.15)] dark:shadow-[0_0_80px_rgba(114,9,183,0.25),0_30px_60px_rgba(0,0,0,0.5)]">
+        <div className="p-px rounded-2xl bg-linear-to-br from-brand-violet/50 via-brand-blue/30 to-brand-cyan/20 dark:from-brand-violet/60 dark:via-brand-blue/30 dark:to-brand-cyan/30 shadow-[0_0_50px_rgba(114,9,183,0.15)] dark:shadow-[0_0_80px_rgba(114,9,183,0.25),0_30px_60px_rgba(0,0,0,0.5)]">
           <div className="backdrop-blur-2xl rounded-2xl p-7 bg-white/80 dark:bg-[rgba(10,8,40,0.75)] relative overflow-hidden transition-all duration-300">
 
             {/* Shimmer top */}
-            <div className="absolute top-0 left-[15%] right-[15%] h-px bg-gradient-to-r from-transparent via-brand-violet/30 dark:via-white/15 to-transparent" />
+            <div className="absolute top-0 left-[15%] right-[15%] h-px bg-linear-to-r from-transparent via-brand-violet/30 dark:via-white/15 to-transparent" />
 
             {/* Badge */}
             <div className="flex justify-center mb-6">

@@ -67,7 +67,7 @@ export default function LuxuryQuiz() {
             <button 
               key={key}
               onClick={() => setActiveQuiz(key)}
-              className="flex-1 min-w-[280px] group relative p-[1px] rounded-3xl overflow-hidden bg-white/10 hover:bg-gradient-to-br from-purple-500 to-blue-500 transition-all"
+              className="flex-1 min-w-[280px] group relative p-px rounded-3xl overflow-hidden bg-white/10 hover:bg-linear-to-br from-purple-500 to-blue-500 transition-all"
             >
               <div className="bg-[#020617] rounded-[23px] p-8 h-full flex flex-col items-start text-left transition-all group-hover:bg-[#020617]/80">
                 <div className="mb-6 p-3 bg-white/5 rounded-2xl group-hover:scale-110 transition-transform">

@@ -39,7 +39,7 @@ export default function DevToolsBlocker({ children }) {
 
   if (isOpen) {
     return (
-      <div className="fixed inset-0 bg-black text-white flex flex-col items-center justify-center z-[99999]">
+      <div className="fixed inset-0 bg-black text-white flex flex-col items-center justify-center z-99999">
         <h1 className="text-4xl font-bold">DevTools Blocked</h1>
         <h2 className="text-lg mt-4 opacity-70">
           Please close Developer Tools to continue

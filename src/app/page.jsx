@@ -12,10 +12,10 @@ export default function Home() {
 
     //   <div className="relative z-10 flex flex-col items-center gap-8 text-center max-w-md">
     //     <div className="flex flex-col items-center gap-2">
-    //       <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-gradient-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent">
+    //       <span className="font-saira-stencil text-4xl tracking-[0.25em] bg-linear-to-b from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent">
     //         Persona
     //       </span>
-    //       <span className="w-12 h-px bg-gradient-to-r from-transparent via-brand-violet to-transparent" />
+    //       <span className="w-12 h-px bg-linear-to-r from-transparent via-brand-violet to-transparent" />
     //       <p className="text-sm text-muted-foreground/70 mt-2 tracking-[0.08em] font-light">
     //         Demo — choose how to continue
     //       </p>

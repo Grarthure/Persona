@@ -1,7 +1,7 @@
-// home-lib.js: sof funksiyalar va hooklar (UI yo'q)
+// home-lib.js: hooklar va yordamchilar (UI yo'q)
 import { useEffect, useRef, useState } from "react"
 
-/** Harakat kamaytirish sozlamasi yoqilganmi? (animatsiyalarni o'chirish uchun) */
+/** Harakat kamaytirish sozlamasi yoqilganmi? (avto-almashishlarni o'chirish uchun) */
 export function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(false)
   useEffect(() => {
@@ -14,7 +14,7 @@ export function usePrefersReducedMotion() {
   return reduced
 }
 
-/** Element ekranga kirganda true bo'ladi. once=true: bir marta ishlaydi va kuzatuvni to'xtatadi. */
+/** Element ekranda ko'rinyaptimi? once=true: bir marta ishlaydi va kuzatuvni to'xtatadi. */
 export function useInView({ once = true, rootMargin = "0px 0px -10% 0px" } = {}) {
   const ref = useRef(null)
   const [inView, setInView] = useState(false)
@@ -44,48 +44,75 @@ export function useInView({ once = true, rootMargin = "0px 0px -10% 0px" } = {})
   return [ref, inView]
 }
 
-/** 0 dan target gacha sanaydi. active=false bo'lsa kutadi (masalan, ekranga kirguncha). */
-export function useCountUp(target, active, duration = 1200) {
-  const reduced = usePrefersReducedMotion()
-  const [value, setValue] = useState(0)
+/* ---------- Muqova rasmlarni topish ---------- */
+// Kalitsiz ochiq API'lar. Hammasi xato bo'lsa null qaytadi va karta gradient bilan qoladi.
+
+const cache = new Map()
+const memo = (key, load) => {
+  if (!cache.has(key)) cache.set(key, load().catch(() => null))
+  return cache.get(key)
+}
+const getJson = (url) => memo(url, () => fetch(url).then((r) => (r.ok ? r.json() : null)))
+const enc = encodeURIComponent
+
+// iTunes rasmi 100x100 keladi: URL ichidagi o'lchamni kattaga almashtiramiz
+const bigArt = (url, size) => url?.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/, `/${size}bb.$1`) ?? null
+
+// Jikan sekundiga ~3 so'rovga ruxsat beradi: ketma-ket, oraliq bilan yuboramiz
+let jikanQueue = Promise.resolve()
+const jikan = (url) => {
+  const run = jikanQueue.then(() => getJson(url))
+  jikanQueue = run.then(() => new Promise((r) => setTimeout(r, 400)))
+  return run
+}
+
+const hash = (s) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0)
+
+const RESOLVERS = {
+  movie: async (q) =>
+    bigArt((await getJson(`https://itunes.apple.com/search?term=${enc(q)}&media=movie&entity=movie&limit=1`))?.results?.[0]?.artworkUrl100, "600x900"),
+  album: async (q) =>
+    bigArt((await getJson(`https://itunes.apple.com/search?term=${enc(q)}&entity=album&limit=1`))?.results?.[0]?.artworkUrl100, "600x600"),
+  anime: async (q) =>
+    (await jikan(`https://api.jikan.moe/v4/anime?q=${enc(q)}&limit=1&sfw=true`))?.data?.[0]?.images?.jpg?.large_image_url ?? null,
+  steam: async (appId) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`,
+  keyword: async (q) => `https://loremflickr.com/640/800/${enc(q)}?lock=${hash(q)}`,
+}
+
+/** item.image (o'zingizning link) hammadan ustun. Bo'lmasa item.cover = { source, q } bo'yicha qidiradi. */
+export function resolveCover(item) {
+  if (item.image) return Promise.resolve(item.image)
+  if (!item.cover) return Promise.resolve(null)
+  return (RESOLVERS[item.cover.source]?.(item.cover.q) ?? Promise.resolve(null)).catch(() => null)
+}
+
+/** Slayd almashganda rasm kutib qolmasligi uchun hammasini oldindan yuklaydi */
+export function preloadCovers(items) {
+  items.forEach((item) => {
+    resolveCover(item).then((url) => {
+      if (!url) return
+      const img = new Image()
+      img.referrerPolicy = "no-referrer"
+      img.src = url
+    })
+  })
+}
+
+export function useCover(item) {
+  const [src, setSrc] = useState(item.image || null)
 
   useEffect(() => {
-    if (!active) return
-    if (reduced) return setValue(target)
-    let raf
-    const start = performance.now()
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / duration)
-      setValue(Math.round(target * (1 - Math.pow(1 - p, 3))))
-      if (p < 1) raf = requestAnimationFrame(tick)
+    let alive = true
+    resolveCover(item).then((url) => alive && url && setSrc(url))
+    return () => {
+      alive = false
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [target, active, duration, reduced])
+  }, [item])
 
-  return value
+  return src
 }
 
-/* ---------- Resonance ---------- */
-
-/** Dice koeffitsiyenti: 2·|A∩B| / (|A|+|B|), foizda (0-100) */
-export function calcResonance(a, b) {
-  if (!a.length || !b.length) return 0
-  const setB = new Set(b)
-  const shared = a.filter((t) => setB.has(t)).length
-  return Math.round((2 * shared * 100) / (a.length + b.length))
-}
-
-export function sharedTags(a, b) {
-  const setB = new Set(b)
-  return a.filter((t) => setB.has(t))
-}
-
-export function pickRandom(list, count) {
-  return [...list].sort(() => Math.random() - 0.5).slice(0, count)
-}
-
-/* ---------- Style yordamchilari ---------- */
+/* ---------- Style ---------- */
 
 /** Banner gradienti: 3 ta [h,s,l] rangdan */
 export const bannerGradient = ([a, b, c]) => {

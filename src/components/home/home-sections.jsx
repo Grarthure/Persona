@@ -1,34 +1,38 @@
-// home-sections.jsx: Home page bo'limlari. Har biri ma'lumotni home-data.js dan oladi.
+// home-sections.jsx: Home page bo'limlari. Matn va ma'lumot home-data.js dan keladi.
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { ArrowRight, Check, ChevronDown, ExternalLink, Music, RotateCcw, Shuffle } from "lucide-react"
-import { BLOCK_TYPES, glowBackground } from "@/components/profile/profile-lib"
-import { Panel, gradientText, miniBox } from "@/components/profile/profile-ui"
-import {
-  BLOCK_SAMPLES, DEMO_DEFAULT, DEMO_PEOPLE, FAQS, FEATURES, HERO_PERSONAS, INTEREST_POOL, ROUTES, STATS, STEPS,
-} from "./home-data"
-import {
-  bannerGradient, calcResonance, pickRandom, sharedTags, useCountUp, useInView, usePrefersReducedMotion,
-} from "./home-lib"
-import { CONTAINER, CtaLink, Meter, Reveal, Section, SectionHeading } from "./home-ui"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useSpring } from "motion/react"
+import { ArrowRight, ChevronDown, Clapperboard, Mountain, Music, X } from "lucide-react"
+import { glowBackground } from "@/components/profile/profile-lib"
+import { Panel, gradientText } from "@/components/profile/profile-ui"
+import { EXPRESS, FAQS, FINAL, FRIENDS, HERO, HERO_PERSONAS, INTEREST_CARDS } from "./home-data"
+import { InterestCard } from "./home-cards"
+import { bannerGradient, useInView, usePrefersReducedMotion } from "./home-lib"
+import { CONTAINER, CtaLink, Marquee, Reveal, Section, SectionHeading } from "./home-ui"
 
-/* ================= HERO ================= */
+const TINT = "bg-brand-violet/3 dark:bg-white/2"
+const EASE = [0.22, 1, 0.36, 1]
+
+/* ================= 1. HERO ================= */
 
 function PersonaPreview({ persona }) {
   return (
-    <div
-      key={persona.id}
-      className="animate-in fade-in overflow-hidden rounded-2xl border border-brand-violet/20 bg-white duration-500 dark:border-white/10 dark:bg-[#0a0828]"
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828]"
     >
       <div className="h-28 sm:h-36" style={{ backgroundImage: bannerGradient(persona.colors) }} />
       <div className="px-5 pb-6 sm:px-7" style={{ backgroundImage: glowBackground(persona.colors) }}>
         <div className="-mt-10 flex items-end justify-between gap-3">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-brand-rose via-brand-violet to-brand-blue font-saira-stencil text-3xl text-white dark:border-[#0a0828]">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue font-saira-stencil text-3xl text-white dark:border-[#0a0828]">
             {persona.name[0]}
           </div>
           <span className="mb-1 rounded-full bg-brand-violet/10 px-3 py-1 text-xs font-semibold text-brand-violet dark:text-brand-textc">
-            {persona.resonance}% resonance
+            {persona.inCommon} in common
           </span>
         </div>
 
@@ -44,18 +48,58 @@ function PersonaPreview({ persona }) {
           ))}
         </div>
 
-        <div className={`${miniBox} mt-5 flex items-center gap-3 px-4 py-3`}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1DB954] text-black">
-            <Music size={16} />
-          </span>
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-brand-violet/20 bg-brand-violet/5 px-4 py-3 dark:border-white/10 dark:bg-white/5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1DB954] text-sm font-bold text-black">♪</span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{persona.playlist}</p>
             <p className="text-xs text-muted-foreground">Playlist · Spotify</p>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   )
+}
+
+/** Kursor yo'nalishiga qarab yengil 3D egilish (faqat transform) */
+function Tilt({ children }) {
+  const rx = useSpring(0, { stiffness: 160, damping: 16 })
+  const ry = useSpring(0, { stiffness: 160, damping: 16 })
+
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 10)
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10)
+  }
+  const reset = () => {
+    rx.set(0)
+    ry.set(0)
+  }
+
+  return (
+    <motion.div onPointerMove={onMove} onPointerLeave={reset} style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}>
+      {children}
+    </motion.div>
+  )
+}
+
+const BADGES = [
+  { icon: Clapperboard, text: "Interstellar", pos: "-left-8 top-12" },
+  { icon: Music, text: "The Weeknd", pos: "-right-8 top-1/3" },
+  { icon: Mountain, text: "Hiking", pos: "-left-4 bottom-28" },
+]
+
+function FloatingBadges() {
+  return BADGES.map(({ icon: Icon, text, pos }, i) => (
+    <motion.span
+      key={text}
+      animate={{ y: [0, -8, 0] }}
+      transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut" }}
+      className={`pointer-events-none absolute z-10 hidden items-center gap-2 rounded-full border border-brand-violet/25 bg-white px-3.5 py-2 text-xs font-medium shadow-sm lg:inline-flex dark:border-white/15 dark:bg-[#0a0828] ${pos}`}
+    >
+      <Icon size={13} className="text-brand-violet dark:text-brand-textc" />
+      {text}
+    </motion.span>
+  ))
 }
 
 export function Hero({ cta }) {
@@ -63,8 +107,9 @@ export function Hero({ cta }) {
   const [paused, setPaused] = useState(false)
   const reduced = usePrefersReducedMotion()
   const persona = HERO_PERSONAS[index]
+  const [before, after] = HERO.question.split(HERO.highlight)
 
-  // Namunaviy profillar har 5 soniyada almashadi (hover/focus bo'lganda yoki "reduced motion" da to'xtaydi)
+  // Namunaviy profillar har 5 soniyada almashadi (hover/focus yoki "reduced motion" da to'xtaydi)
   useEffect(() => {
     if (paused || reduced) return
     const id = setInterval(() => setIndex((i) => (i + 1) % HERO_PERSONAS.length), 5000)
@@ -73,47 +118,43 @@ export function Hero({ cta }) {
 
   return (
     <section className="pb-16 pt-32 sm:pb-24 sm:pt-40" style={{ backgroundImage: glowBackground(persona.colors) }}>
-      <div className={`${CONTAINER} grid items-center gap-12 lg:grid-cols-2 lg:gap-16`}>
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-blue/20 bg-brand-blue/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-brand-blue dark:border-brand-cyan/15 dark:bg-brand-cyan/5 dark:text-brand-cyan">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan" />
-            Your taste, your story
-          </p>
+      <div className={`${CONTAINER} grid items-center gap-14 lg:grid-cols-2 lg:gap-20`}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
           <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-            Show who <span className={gradientText}>you are.</span>
+            {before}
+            <span className={gradientText}>{HERO.highlight}</span>
+            {after}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Build a profile from banners, blocks, playlists and interests. Then find the people whose taste resonates with yours.
-          </p>
+          <p className="mt-6 max-w-xl text-xl text-foreground/85 sm:text-2xl">{HERO.lead}</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{HERO.text}</p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <CtaLink href={cta.href}>
               {cta.label}
               <ArrowRight size={16} />
             </CtaLink>
-            <CtaLink href="#how" variant="ghost">
-              See how it works
+            <CtaLink href="#interests" variant="ghost">
+              {HERO.secondary}
             </CtaLink>
           </div>
+        </motion.div>
 
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            {["Sign in with email", "Edit anytime", "One shareable link"].map((item) => (
-              <li key={item} className="inline-flex items-center gap-2">
-                <Check size={14} className="text-brand-violet dark:text-brand-textc" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
-          className="mx-auto w-full max-w-lg"
+          className="relative mx-auto w-full max-w-lg"
         >
-          <PersonaPreview persona={persona} />
+          <FloatingBadges />
+          <Tilt>
+            <AnimatePresence mode="wait">
+              <PersonaPreview key={persona.id} persona={persona} />
+            </AnimatePresence>
+          </Tilt>
           <div className="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Sample profiles">
             {HERO_PERSONAS.map((p, i) => (
               <button
@@ -130,57 +171,21 @@ export function Hero({ cta }) {
             ))}
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">Sample profiles</p>
-        </div>
+        </motion.div>
       </div>
     </section>
   )
 }
 
-/* ================= STATS ================= */
+/* ================= 2. INTEREST CARDS ================= */
 
-function StatItem({ value, label, active }) {
-  const shown = useCountUp(value, active)
+export function InterestCards({ picks, onToggle }) {
   return (
-    <div className="text-center">
-      <p className={`text-4xl font-semibold tabular-nums ${gradientText}`}>{shown}</p>
-      <p className="mt-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
-    </div>
-  )
-}
-
-export function Stats() {
-  const [ref, inView] = useInView()
-  return (
-    <section ref={ref} className="border-y border-brand-violet/15 py-10 dark:border-white/10">
-      <div className={`${CONTAINER} grid grid-cols-2 gap-8 lg:grid-cols-4`}>
-        {STATS.map((s) => (
-          <StatItem key={s.label} {...s} active={inView} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/* ================= FEATURES ================= */
-
-export function Features() {
-  return (
-    <Section id="features">
-      <SectionHeading
-        eyebrow="Features"
-        title="Everything your profile needs"
-        text="Express yourself with blocks, taste and music, and let your page do the talking."
-      />
+    <Section id="interests" className="pt-4!">
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, text }, i) => (
-          <Reveal key={title} delay={(i % 3) * 80}>
-            <Panel className="h-full transition-transform hover:-translate-y-1">
-              <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-rose/15 via-brand-violet/15 to-brand-blue/15 text-brand-violet dark:text-brand-textc">
-                <Icon size={20} />
-              </span>
-              <h3 className="text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-            </Panel>
+        {INTEREST_CARDS.map((card, i) => (
+          <Reveal key={card.id} delay={(i % 3) * 80} className="h-full">
+            <InterestCard card={card} index={i} picks={picks} onToggle={onToggle} />
           </Reveal>
         ))}
       </div>
@@ -188,180 +193,184 @@ export function Features() {
   )
 }
 
-/* ================= HOW IT WORKS ================= */
+/* ================= 3. WHAT PEOPLE CAN EXPRESS ================= */
 
-export function HowItWorks() {
-  return (
-    <Section id="how" className="bg-brand-violet/[0.03] dark:bg-white/[0.02]">
-      <SectionHeading eyebrow="How it works" title="From sign-up to shareable in minutes" />
-      <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <Reveal key={title} delay={i * 80}>
-            <li className="h-full list-none">
-              <Panel className="h-full">
-                <div className="mb-4 flex items-center justify-between">
-                  <span className={`text-4xl font-semibold tabular-nums ${gradientText}`}>{String(i + 1).padStart(2, "0")}</span>
-                  <Icon size={20} className="text-brand-violet dark:text-brand-textc" />
-                </div>
-                <h3 className="text-base font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
-              </Panel>
-            </li>
-          </Reveal>
-        ))}
-      </ol>
-    </Section>
-  )
-}
+// Chiplar turli o'lchamda: "bulut" ko'rinishi uchun
+const CHIP_SIZES = ["px-4 py-2 text-sm", "px-6 py-3 text-lg", "px-5 py-2.5 text-base", "px-4 py-2 text-sm", "px-6 py-3 text-lg"]
 
-/* ================= RESONANCE DEMO ================= */
+export function Express() {
+  const [open, setOpen] = useState(0)
+  const [manual, setManual] = useState(false) // foydalanuvchi o'zi tanlasa, avto-almashish to'xtaydi
+  const [ref, visible] = useInView({ once: false })
+  const reduced = usePrefersReducedMotion()
 
-export function ResonanceDemo() {
-  const [selected, setSelected] = useState(DEMO_DEFAULT)
-
-  const toggle = (tag) =>
-    setSelected((cur) => (cur.includes(tag) ? cur.filter((t) => t !== tag) : [...cur, tag]))
-
-  const results = useMemo(
-    () =>
-      DEMO_PEOPLE.map((p) => ({ ...p, score: calcResonance(selected, p.tags), shared: sharedTags(selected, p.tags) })).sort(
-        (a, b) => b.score - a.score
-      ),
-    [selected]
-  )
+  useEffect(() => {
+    if (manual || reduced || !visible) return
+    const id = setInterval(() => setOpen((i) => (i + 1) % EXPRESS.items.length), 3200)
+    return () => clearInterval(id)
+  }, [manual, reduced, visible])
 
   return (
-    <Section id="demo">
-      <SectionHeading
-        eyebrow="Live demo"
-        title="See resonance in action"
-        text="Pick a few interests and watch the matches reorder in real time."
-      />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <div className="mb-5 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Your interests ({selected.length})</h3>
-            <div className="flex gap-1">
-              <button
-                type="button"
-                onClick={() => setSelected(pickRandom(INTEREST_POOL, 4))}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-brand-blue transition-colors hover:bg-brand-violet/10 dark:text-brand-cyan"
-              >
-                <Shuffle size={13} />
-                Random
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelected([])}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand-violet/10"
-              >
-                <RotateCcw size={13} />
-                Clear
-              </button>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {INTEREST_POOL.map((tag) => {
-              const active = selected.includes(tag)
-              return (
-                <button
-                  key={tag}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggle(tag)}
-                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-transparent bg-gradient-to-r from-brand-rose via-brand-violet to-brand-blue text-white"
-                      : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"
-                  }`}
-                >
-                  {tag}
-                </button>
-              )
-            })}
-          </div>
-        </Panel>
+    <Section className={TINT}>
+      <div ref={ref}>
+        <SectionHeading title={EXPRESS.title} text={EXPRESS.text} />
 
-        <Panel>
-          <h3 className="mb-5 text-sm font-semibold">Your matches</h3>
-          {selected.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">Pick a few interests to see who resonates.</p>
-          ) : (
-            <ul className="space-y-5">
-              {results.map((p) => (
-                <li key={p.name}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-rose via-brand-violet to-brand-blue text-sm font-semibold text-white">
-                        {p.name[0]}
-                      </span>
-                      <div>
-                        <p className="text-sm font-semibold">{p.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {p.shared.length ? p.shared.join(" · ") : "No shared interests yet"}
-                        </p>
-                      </div>
-                    </div>
-                    <span className={`text-lg font-semibold tabular-nums ${gradientText}`}>{p.score}%</span>
-                  </div>
-                  <Meter value={p.score} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      </div>
-    </Section>
-  )
-}
-
-/* ================= BLOCKS SHOWCASE ================= */
-
-export function BlocksShowcase() {
-  return (
-    <Section className="bg-brand-violet/[0.03] dark:bg-white/[0.02]">
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        <div>
-          <SectionHeading
-            align="left"
-            eyebrow="Blocks"
-            title="Say it your way"
-            text="Mix quotes, traits, favorites and links. Add, edit and reorder them whenever your mood changes."
-          />
-          <CtaLink href={ROUTES.signup}>
-            Start building
-            <ArrowRight size={16} />
-          </CtaLink>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {BLOCK_SAMPLES.map((b, i) => {
-            const { icon: Icon, tone } = BLOCK_TYPES[b.type]
+        <div className="mx-auto flex max-w-5xl flex-wrap items-start justify-center gap-3">
+          {EXPRESS.items.map(({ label, icon: Icon, example }, i) => {
+            const isOpen = i === open
             return (
-              <Reveal key={b.type} delay={i * 80}>
-                <article className={`${miniBox} flex h-full flex-col gap-3 bg-white p-5 dark:bg-[#0a0828]`}>
-                  <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] ${tone}`}>
-                    <Icon size={11} />
-                    {b.type}
-                  </span>
-                  <p className="flex-1 text-sm font-light leading-relaxed">{b.text}</p>
-                  {b.url && (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue dark:text-brand-cyan">
-                      <ExternalLink size={11} />
-                      {b.url}
-                    </span>
-                  )}
-                </article>
-              </Reveal>
+              <motion.button
+                key={label}
+                layout
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => {
+                  setOpen(isOpen ? -1 : i)
+                  setManual(true)
+                }}
+                transition={{ layout: { type: "spring", stiffness: 380, damping: 34 } }}
+                style={{ borderRadius: 22 }}
+                className={`cursor-pointer border text-left font-medium ${
+                  isOpen
+                    ? "max-w-xs border-transparent bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue px-5 py-3 text-base text-white"
+                    : `${CHIP_SIZES[i % CHIP_SIZES.length]} border-brand-violet/25 bg-white hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5`
+                }`}
+              >
+                <motion.span layout="position" className="flex items-center gap-2">
+                  <Icon size={isOpen ? 16 : 15} className={isOpen ? "" : "text-brand-violet dark:text-brand-textc"} />
+                  {label}
+                </motion.span>
+                {isOpen && (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.12 }}
+                    className="mt-2 text-sm font-normal leading-snug text-white/90"
+                  >
+                    {example}
+                  </motion.p>
+                )}
+              </motion.button>
             )
           })}
         </div>
+
+        <p className="mt-8 text-center text-xs text-muted-foreground">{EXPRESS.hint}</p>
       </div>
     </Section>
   )
 }
 
-/* ================= FAQ ================= */
+/* ================= 4. FRIENDS WITH SHARED INTERESTS (marquee) ================= */
+
+function PersonCard({ person, picks }) {
+  const shared = person.picks.filter((p) => picks.includes(p)).length
+  return (
+    <li className="w-75 cursor-pointer shrink-0 rounded-2xl border border-brand-violet/20 bg-white p-4 dark:border-white/10 dark:bg-[#0a0828]">
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+          style={{ backgroundImage: `linear-gradient(135deg, hsl(${person.hue} 75% 55%), hsl(${person.hue + 50} 75% 48%))` }}
+        >
+          {person.name[0]}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{person.name}</p>
+          <p className="truncate text-xs text-muted-foreground">@{person.handle}</p>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+            shared ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white" : "bg-brand-violet/10 text-muted-foreground"
+          }`}
+        >
+          {shared} in common
+        </span>
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {person.picks.map((tag) => (
+          <span
+            key={tag}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+              picks.includes(tag)
+                ? "bg-brand-violet/15 text-brand-violet ring-1 ring-brand-violet/40 dark:text-brand-textc"
+                : "bg-black/5 text-muted-foreground dark:bg-white/5"
+            }`}
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </li>
+  )
+}
+
+export function Friends({ picks, onToggle, onClear, cta }) {
+  const half = Math.ceil(FRIENDS.people.length / 2)
+  const rows = [FRIENDS.people.slice(0, half), FRIENDS.people.slice(half)]
+
+  return (
+    <Section className="overflow-hidden">
+      <SectionHeading title={FRIENDS.title} text={FRIENDS.text} />
+
+      {/* Tanlanganlar: kartalardagi ♥ lar shu yerga tushadi */}
+      <div className="mx-auto mb-10 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+        {picks.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{FRIENDS.empty}</p>
+        ) : (
+          <>
+            <AnimatePresence initial={false}>
+              {picks.map((tag) => (
+                <motion.button
+                  key={tag}
+                  layout
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  type="button"
+                  aria-label={`Remove ${tag}`}
+                  onClick={() => onToggle(tag)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue px-3.5 py-1.5 text-xs font-medium text-white"
+                >
+                  {tag}
+                  <X size={12} />
+                </motion.button>
+              ))}
+            </AnimatePresence>
+            <button
+              type="button"
+              onClick={onClear}
+              className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand-violet/10"
+            >
+              Clear
+            </button>
+          </>
+        )}
+      </div>
+
+      <div className="relative -mx-4 space-y-4 sm:-mx-6 lg:-mx-10">
+        {rows.map((people, i) => (
+          <Marquee key={i} reverse={i === 1} duration={i === 0 ? 55 : 65}>
+            {people.map((person) => (
+              <PersonCard key={person.handle} person={person} picks={picks} />
+            ))}
+          </Marquee>
+        ))}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-linear-to-r from-background to-transparent sm:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-background to-transparent sm:w-40" />
+      </div>
+
+      <div className="mt-12 flex flex-col items-center gap-3">
+        <CtaLink href={cta.href}>
+          {FRIENDS.cta}
+          <ArrowRight size={16} />
+        </CtaLink>
+        <p className="text-xs text-muted-foreground">{FRIENDS.hint}</p>
+      </div>
+    </Section>
+  )
+}
+
+/* ================= FAQ (o'zgartirilmagan) ================= */
 
 export function Faq() {
   const [open, setOpen] = useState(0)
@@ -373,7 +382,7 @@ export function Faq() {
         {FAQS.map(({ q, a }, i) => {
           const isOpen = open === i
           return (
-            <Panel key={q} className="!p-0">
+            <Panel key={q} className="p-0!">
               <h3>
                 <button
                   type="button"
@@ -403,24 +412,24 @@ export function Faq() {
   )
 }
 
-/* ================= FINAL CTA ================= */
+/* ================= 5. FINAL CTA ================= */
 
 export function FinalCta({ cta }) {
   return (
     <Section>
       <Reveal>
-        <div className="rounded-3xl bg-gradient-to-br from-brand-violet via-brand-blue to-brand-rose px-6 py-14 text-center text-white sm:px-12 sm:py-20">
-          <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">Ready to show who you are?</h2>
-          <p className="mx-auto mt-4 max-w-xl text-base text-white/80">
-            Create your Persona in minutes and share one link that says it all.
-          </p>
-          <a
+        <div className="rounded-3xl bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+          <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">{FINAL.title}</h2>
+          <p className="mx-auto mt-4 max-w-xl text-base text-white/80">{FINAL.text}</p>
+          <motion.a
             href={cta.href}
-            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-violet transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-violet"
           >
-            {cta.label}
+            {FINAL.cta}
             <ArrowRight size={16} />
-          </a>
+          </motion.a>
         </div>
       </Reveal>
     </Section>

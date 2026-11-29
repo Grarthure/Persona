@@ -8,12 +8,12 @@ import { X } from "lucide-react"
 /* ---------- Styles ---------- */
 
 export const gradientText =
-  "bg-gradient-to-r from-brand-rose via-brand-violet to-brand-blue bg-clip-text text-transparent"
+  "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue bg-clip-text text-transparent"
 
 const btnBase =
   "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-[transform,background-color,opacity] active:scale-[0.98]"
 
-export const primaryBtn = `${btnBase} bg-gradient-to-r from-brand-rose via-brand-violet to-brand-blue text-white hover:opacity-90`
+export const primaryBtn = `${btnBase} bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white hover:opacity-90`
 
 export const ghostBtn = `${btnBase} border border-brand-violet/30 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10`
 
@@ -86,7 +86,7 @@ export function Modal({ title, onClose, children, wide = false }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -121,7 +121,7 @@ export function Toast({ toast }) {
     <div
       key={toast.id}
       role="status"
-      className="fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 rounded-full border border-brand-violet/30 bg-white px-5 py-2.5 text-sm font-medium dark:bg-[#0a0828]"
+      className="fixed bottom-6 left-1/2 z-110 -translate-x-1/2 rounded-full border border-brand-violet/30 bg-white px-5 py-2.5 text-sm font-medium dark:bg-[#0a0828]"
     >
       {toast.msg}
     </div>
