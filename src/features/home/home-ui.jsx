@@ -1,11 +1,11 @@
-// home-ui.jsx: Home page uchun umumiy komponentlar
+// home-ui.jsx: Home page uchun umumiy komponentlar (Tailwind v4 sintaksisi)
 "use client"
 
 import Link from "next/link"
 import { motion } from "motion/react"
-import { primaryBtn, ghostBtn } from "@/components/profile/profile-ui"
+import { primaryBtn, ghostBtn } from "@/features/profile/profile-ui"
 
-export const CONTAINER = "mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10"
+export const CONTAINER = "mx-auto w-full max-w-350 px-4 sm:px-6 lg:px-10"
 
 export function Section({ id, className = "", children }) {
   return (
@@ -54,6 +54,20 @@ export function CtaLink({ href, variant = "primary", children, className = "" })
 }
 
 /**
+ * Sahifadagi CSS animatsiyalar kalitlari. HomePage'da BIR marta chiqariladi.
+ *  - persona-marquee: Marquee lentasi (0 → -50%)
+ *  - persona-fill:    slayd progress chizig'i (0 → 100%), avto-almashishni shu boshqaradi
+ */
+export function HomeKeyframes() {
+  return (
+    <style>{`
+      @keyframes persona-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+      @keyframes persona-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    `}</style>
+  )
+}
+
+/**
  * Cheksiz marquee: toza CSS (transform), JS ishlamaydi.
  * Ro'yxat ikki marta chiziladi va -50% ga suriladi: shuning uchun tutashuv ko'rinmaydi.
  * Hover'da to'xtaydi; "reduced motion" da animatsiya o'rniga qo'lda scroll.
@@ -61,7 +75,6 @@ export function CtaLink({ href, variant = "primary", children, className = "" })
 export function Marquee({ children, reverse = false, duration = 50 }) {
   return (
     <div className="group overflow-hidden motion-reduce:overflow-x-auto">
-      <style>{`@keyframes persona-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
       <div
         style={{ animationDuration: `${duration}s` }}
         className={`flex w-max animate-[persona-marquee_linear_infinite] will-change-transform group-hover:paused motion-reduce:animate-none ${

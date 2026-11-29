@@ -6,6 +6,7 @@ import { useCallback, useState } from "react"
 import { MotionConfig } from "motion/react"
 import { FRIENDS, HERO, ROUTES } from "./home-data"
 import { Express, Faq, FinalCta, Friends, Hero, InterestCards } from "./home-sections"
+import { HomeKeyframes } from "./home-ui"
 
 /**
  * isSignedIn: o'zingizning auth holatingizdan bering (masalan onAuthStateChanged).
@@ -27,6 +28,7 @@ export default function HomePage({ isSignedIn = false }) {
   return (
     // reducedMotion="user": tizimda "harakatni kamaytirish" yoqilgan bo'lsa, transform animatsiyalar o'chadi
     <MotionConfig reducedMotion="user">
+      <HomeKeyframes />
       <div className="bg-background text-foreground">
         <Hero cta={cta} />
         <InterestCards picks={picks} onToggle={togglePick} />

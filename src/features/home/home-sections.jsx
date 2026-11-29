@@ -4,8 +4,8 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useSpring } from "motion/react"
 import { ArrowRight, ChevronDown, Clapperboard, Mountain, Music, X } from "lucide-react"
-import { glowBackground } from "@/components/profile/profile-lib"
-import { Panel, gradientText } from "@/components/profile/profile-ui"
+import { glowBackground } from "@/features/profile/profile-lib"
+import { Panel, gradientText } from "@/features/profile/profile-ui"
 import { EXPRESS, FAQS, FINAL, FRIENDS, HERO, HERO_PERSONAS, INTEREST_CARDS } from "./home-data"
 import { InterestCard } from "./home-cards"
 import { bannerGradient, useInView, usePrefersReducedMotion } from "./home-lib"
@@ -179,12 +179,18 @@ export function Hero({ cta }) {
 
 /* ================= 2. INTEREST CARDS ================= */
 
+/**
+ * Ota konteyner uslubi:
+ *  - telefon: kartalar yonma-yon, barmoq bilan suriladi (scroll-snap), keyingi karta "mo'ralab" turadi
+ *  - planshet: 2 ustunli grid
+ *  - desktop: 3 ustunli grid, o'rtadagi ustun pastroqdan boshlanadi (zinapoya effekti)
+ */
 export function InterestCards({ picks, onToggle }) {
   return (
     <Section id="interests" className="pt-4!">
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 scrollbar-none md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:pb-10 lg:*:nth-[3n+2]:mt-10 [&::-webkit-scrollbar]:hidden">
         {INTEREST_CARDS.map((card, i) => (
-          <Reveal key={card.id} delay={(i % 3) * 80} className="h-full">
+          <Reveal key={card.id} delay={(i % 3) * 80} className="h-full w-[82%] shrink-0 snap-center md:w-auto">
             <InterestCard card={card} index={i} picks={picks} onToggle={onToggle} />
           </Reveal>
         ))}

@@ -76,7 +76,7 @@ const RESOLVERS = {
   anime: async (q) =>
     (await jikan(`https://api.jikan.moe/v4/anime?q=${enc(q)}&limit=1&sfw=true`))?.data?.[0]?.images?.jpg?.large_image_url ?? null,
   steam: async (appId) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_600x900.jpg`,
-  keyword: async (q) => `https://loremflickr.com/640/800/${enc(q)}?lock=${hash(q)}`,
+  keyword: async (q) => `https://picsum.photos/seed/${enc(q)}/640/800`,
 }
 
 /** item.image (o'zingizning link) hammadan ustun. Bo'lmasa item.cover = { source, q } bo'yicha qidiradi. */
