@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<div align="center">
 
-## Getting Started
+<br />
 
-First, run the development server:
+# Persona
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**What are you passionate about?**
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A social platform built around your interests and identity.<br />
+Show what makes you, you, and find people who get it.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+<br />
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+![Status](https://img.shields.io/badge/status-in%20development-8b5cf6?style=for-the-badge)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 
-## Learn More
+<br />
 
-To learn more about Next.js, take a look at the following resources:
+[About](#about) · [Features](#features) · [Purpose](#purpose) · [Roadmap](#roadmap) · [Status](#status)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+<br />
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+</div>
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## About
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Persona is a social platform focused on personal interests and identity.
+
+Users create profiles that represent their interests, hobbies, preferences and personality. Every side of a person's life comes together on one shareable page.
+
+---
+
+## Features
+
+|  | Feature | Description |
+|---|---|---|
+| 🪪 | **Personal Profiles** | Customizable profiles with avatars, banners, bios and personal info. |
+| 🎧 | **Interests** | Showcase music, movies, anime, games, books, sports and more. |
+| ⭐ | **Personal Preferences** | Share favorite artists, titles, activities and other picks. |
+| 🌙 | **Personality & Lifestyle** | Express your traits, values, hobbies and way of living. |
+| 🔎 | **Social Discovery** | Discover other people through shared interests. |
+| 🤝 | **Connections** | Find people with similar tastes and build friendships. |
+
+---
+
+## Purpose
+
+Most profiles are about followers, posts or job titles. Persona is about **you**.
+
+It makes online profiles more personal and informative, and gives people a simple way to show who they are and meet others who share their taste.
+
+---
+
+## Roadmap
+
+- [ ] Expanded profile customization
+- [ ] More interest categories
+- [ ] User discovery and recommendations
+- [ ] Friend connections and messaging
+- [ ] Spotify integration
+- [ ] Improved profile sharing
+
+---
+
+## Status
+
+> 🚧 Persona is currently **under development**. Features and design may change as the project evolves.
+
+<br />
+
+<div align="center">
+
+<sub>Your interests are a good place to start.</sub>
+
+</div>

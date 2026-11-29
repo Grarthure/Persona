@@ -50,7 +50,7 @@ export function CtaLink({ href, variant = "primary", children, className = "" })
   const base = variant === "primary" ? primaryBtn : ghostBtn
   const Tag = href.startsWith("#") ? "a" : Link
   return (
-    <Tag href={href} className={`${base} !px-6 !py-3 ${className}`}>
+    <Tag href={href} className={`${base} px-6! py-3! ${className}`}>
       {children}
     </Tag>
   )
