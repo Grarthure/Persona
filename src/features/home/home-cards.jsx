@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useCallback, useState } from "react"
+import { memo, useCallback, useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react"
 import { useCover, useInView, usePrefersReducedMotion } from "./home-lib"
@@ -11,33 +11,50 @@ const slideVariants = {
   center: { x: 0, opacity: 1 },
   exit: (dir) => ({ x: dir > 0 ? "-28%" : "28%", opacity: 0 }),
 }
+const textParent = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } } }
+const textChild = {
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: EASE } },
+}
 
 function Slide({ item }) {
   const src = useCover(item)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => setFailed(false), [src])
 
   return (
-    <div className="relative h-full w-full" style={{ backgroundImage: `linear-gradient(160deg, ${item.from}, ${item.to})` }}>
-      {src && (
-        <img
+    <div className="relative h-full w-full overflow-hidden" style={{ backgroundImage: `linear-gradient(160deg, ${item.from}, ${item.to})` }}>
+      {src && !failed && (
+        <motion.img
           src={src}
           alt={item.title}
           draggable={false}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          initial={{ scale: 1.06 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.65, ease: EASE }}
           className="h-full w-full object-cover"
         />
       )}
-      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/45 to-transparent p-4 pt-16 text-white">
-        <h4 className="text-lg font-semibold leading-tight">{item.title}</h4>
-        <p className="text-xs text-white/70">{item.meta}</p>
-        <p className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-white/85">{item.text}</p>
-      </div>
+      <motion.div
+        variants={textParent}
+        initial="hidden"
+        animate="show"
+        className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/45 to-transparent p-4 pt-16 text-white"
+      >
+        <motion.h4 variants={textChild} className="text-lg font-semibold leading-tight">{item.title}</motion.h4>
+        <motion.p variants={textChild} className="text-xs text-white/70">{item.meta}</motion.p>
+        <motion.p variants={textChild} className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-white/85">{item.text}</motion.p>
+      </motion.div>
     </div>
   )
 }
 
-const ctrl = "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-[background-color,opacity] hover:bg-black/65"
+const ctrl = "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
 const pad = (n) => String(n).padStart(2, "0")
 
 export const InterestCard = memo(function InterestCard({ card, index, picks, onToggle }) {
@@ -56,19 +73,18 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const picked = picks.includes(current.label)
 
   return (
-    <motion.article
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.18 }}
-      className="flex h-full flex-col rounded-3xl border border-brand-violet/20 bg-white p-2 dark:border-white/10 dark:bg-[#0a0828]"
+    <article
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      className="group relative flex h-full flex-col rounded-3xl border border-brand-violet/20 bg-white p-2 transition-transform duration-200 hover:-translate-y-1 dark:border-white/10 dark:bg-[#0a0828]"
+      style={{ backgroundImage: `radial-gradient(110% 45% at 50% 0%, color-mix(in srgb, ${current.to} 12%, transparent), transparent 75%)` }}
     >
       <div
         ref={ref}
         role="region"
         aria-roledescription="carousel"
         aria-label={card.label}
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        className="group relative aspect-16/11 overflow-hidden rounded-2xl"
+        className="relative aspect-16/11 overflow-hidden rounded-2xl"
       >
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
@@ -89,22 +105,17 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
           </motion.div>
         </AnimatePresence>
 
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-5 w-2/5 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-[transform,opacity] duration-700 group-hover:translate-x-[350%] group-hover:opacity-100" />
+
         <div className="absolute inset-x-3 top-2.5 z-10 flex gap-1.5">
           {items.map((item, i) => (
-            <button
-              key={item.label}
-              type="button"
-              aria-label={`Show ${item.title}`}
-              aria-current={i === active}
-              onClick={() => goTo(i)}
-              className="h-3 flex-1 cursor-pointer py-1"
-            >
+            <button key={item.label} type="button" aria-label={`Show ${item.title}`} aria-current={i === active} onClick={() => goTo(i)} className="h-3 flex-1 cursor-pointer py-1">
               <span className="block h-1 overflow-hidden rounded-full bg-white/35">
                 {i < active && <span className="block h-full w-full rounded-full bg-white" />}
                 {i === active && (
                   <span
                     key={active}
-                    onAnimationEnd={() => paginate(1)}
+                    onAnimationEnd={() => playing && paginate(1)}
                     style={{ animationDuration: `${duration}ms`, animationPlayState: playing ? "running" : "paused" }}
                     className="block h-full w-full origin-left animate-[persona-fill_linear_forwards] rounded-full bg-white motion-reduce:animate-none"
                   />
@@ -114,31 +125,19 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
           ))}
         </div>
 
-        <span className="pointer-events-none absolute left-3.5 top-8 z-10 text-[11px] font-medium tabular-nums text-white/85">
-          {pad(active + 1)} / {pad(n)}
-        </span>
+        <span className="pointer-events-none absolute left-3.5 top-8 z-10 text-[11px] font-medium tabular-nums text-white/85">{pad(active + 1)} / {pad(n)}</span>
 
-        <button
-          type="button"
-          aria-pressed={picked}
-          aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`}
-          onClick={() => onToggle(current.label)}
-          className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${picked ? "bg-brand-rose" : "bg-black/45 hover:bg-black/65"}`}
-        >
+        <button type="button" aria-pressed={picked} aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`} onClick={() => onToggle(current.label)} className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${picked ? "bg-brand-rose" : "bg-black/45 hover:bg-black/65"}`}>
           <Heart size={16} className={picked ? "fill-current" : ""} />
         </button>
 
-        <button type="button" aria-label="Previous" onClick={() => paginate(-1)} className={`${ctrl} absolute left-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
-          <ChevronLeft size={16} />
-        </button>
-        <button type="button" aria-label="Next" onClick={() => paginate(1)} className={`${ctrl} absolute right-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
-          <ChevronRight size={16} />
-        </button>
+        <button type="button" aria-label="Previous" onClick={() => paginate(-1)} className={`${ctrl} absolute left-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}><ChevronLeft size={16} /></button>
+        <button type="button" aria-label="Next" onClick={() => paginate(1)} className={`${ctrl} absolute right-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}><ChevronRight size={16} /></button>
       </div>
 
       <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-cyan">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: current.to }} />
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: current.to, boxShadow: `0 0 8px ${current.to}` }} />
           {card.label}
         </p>
         <h3 className="mt-1.5 text-base font-semibold leading-snug">{card.question}</h3>
@@ -148,22 +147,14 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
           {items.map((item, i) => {
             const isActive = i === active
             return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => goTo(i)}
-                className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${isActive ? "border-transparent text-white" : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"}`}
-              >
+              <button key={item.label} type="button" onClick={() => goTo(i)} className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${isActive ? "border-transparent text-white" : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"}`}>
                 {isActive && <span aria-hidden className="absolute -inset-px rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue" />}
-                <span className="relative z-10 inline-flex items-center gap-1">
-                  {picks.includes(item.label) && <Heart size={10} className="fill-current" />}
-                  {item.title}
-                </span>
+                <span className="relative z-10 inline-flex items-center gap-1">{picks.includes(item.label) && <Heart size={10} className="fill-current" />}{item.title}</span>
               </button>
             )
           })}
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 })
