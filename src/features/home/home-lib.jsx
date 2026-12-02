@@ -45,7 +45,6 @@ export function useInView({ once = true, rootMargin = "0px 0px -10% 0px" } = {})
 }
 
 /* ---------- Muqova rasmlarni topish ---------- */
-// Kalitsiz ochiq API'lar. Hammasi xato bo'lsa null qaytadi va karta gradient bilan qoladi.
 
 const cache = new Map()
 const memo = (key, load) => {
@@ -55,7 +54,6 @@ const memo = (key, load) => {
 const getJson = (url) => memo(url, () => fetch(url).then((r) => (r.ok ? r.json() : null)))
 const enc = encodeURIComponent
 
-// iTunes rasmi 100x100 keladi: URL ichidagi o'lchamni kattaga almashtiramiz
 const bigArt = (url, size) => url?.replace(/\/\d+x\d+bb\.(jpg|png|webp)$/, `/${size}bb.$1`) ?? null
 
 // Jikan sekundiga ~3 so'rovga ruxsat beradi: ketma-ket, oraliq bilan yuboramiz
@@ -65,8 +63,6 @@ const jikan = (url) => {
   jikanQueue = run.then(() => new Promise((r) => setTimeout(r, 400)))
   return run
 }
-
-const hash = (s) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0)
 
 const RESOLVERS = {
   movie: async (q) =>
@@ -79,20 +75,63 @@ const RESOLVERS = {
   keyword: async (q) => `https://picsum.photos/seed/${enc(q)}/640/800`,
 }
 
+// Topilgan linklar localStorage'da saqlanadi: sahifa qayta ochilganda API'ga so'rov ketmaydi
+const STORE_KEY = "persona-covers-v1"
+let store = null
+const readStore = () => {
+  if (store) return store
+  try {
+    store = JSON.parse(localStorage.getItem(STORE_KEY) || "{}")
+  } catch {
+    store = {}
+  }
+  return store
+}
+const saveStore = () => {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(store))
+  } catch {}
+}
+
+const pending = new Map()
+
 /** item.image (o'zingizning link) hammadan ustun. Bo'lmasa item.cover = { source, q } bo'yicha qidiradi. */
 export function resolveCover(item) {
   if (item.image) return Promise.resolve(item.image)
   if (!item.cover) return Promise.resolve(null)
-  return (RESOLVERS[item.cover.source]?.(item.cover.q) ?? Promise.resolve(null)).catch(() => null)
+
+  const key = `${item.cover.source}:${item.cover.q}`
+  const hit = readStore()[key]
+  if (hit) return Promise.resolve(hit)
+
+  if (!pending.has(key)) {
+    pending.set(
+      key,
+      (RESOLVERS[item.cover.source]?.(item.cover.q) ?? Promise.resolve(null))
+        .catch(() => null)
+        .then((url) => {
+          if (url) {
+            readStore()[key] = url
+            saveStore()
+          }
+          return url
+        })
+    )
+  }
+  return pending.get(key)
 }
 
-/** Slayd almashganda rasm kutib qolmasligi uchun hammasini oldindan yuklaydi */
+const preloaded = new Set()
+
+/** Berilgan slaydlar rasmini oldindan yuklaydi (bir marta) */
 export function preloadCovers(items) {
   items.forEach((item) => {
     resolveCover(item).then((url) => {
-      if (!url) return
+      if (!url || preloaded.has(url)) return
+      preloaded.add(url)
       const img = new Image()
       img.referrerPolicy = "no-referrer"
+      img.decoding = "async"
       img.src = url
     })
   })
