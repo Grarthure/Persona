@@ -54,7 +54,7 @@ function Slide({ item }) {
   )
 }
 
-const ctrl = "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition-colors hover:bg-black/65"
+const ctrl = "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65"
 const pad = (n) => String(n).padStart(2, "0")
 
 export const InterestCard = memo(function InterestCard({ card, index, picks, onToggle }) {
@@ -72,12 +72,19 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const current = items[active]
   const picked = picks.includes(current.label)
 
+  // Keep the premium accent, but make it static: cursor-tracking gradients and 3D
+  // springs repaint/recalculate styles on every pointer event and were the main cost.
+  const cardStyle = {
+    "--card-accent": current.to,
+    backgroundImage: `radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, ${current.to} 18%, transparent), transparent 70%), linear-gradient(var(--card), var(--card))`,
+  }
+
   return (
     <article
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className="group relative flex h-full flex-col rounded-3xl border border-brand-violet/20 bg-white p-2 transition-transform duration-200 hover:-translate-y-1 dark:border-white/10 dark:bg-[#0a0828]"
-      style={{ backgroundImage: `radial-gradient(110% 45% at 50% 0%, color-mix(in srgb, ${current.to} 12%, transparent), transparent 75%)` }}
+      style={cardStyle}
+      className="group relative flex h-full flex-col rounded-3xl border border-brand-violet/20 bg-white p-2 shadow-[0_12px_35px_-28px_var(--card-accent)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand-violet/35 hover:shadow-[0_18px_42px_-26px_var(--card-accent)] dark:border-white/10 dark:bg-[#0a0828] dark:hover:border-white/20 [--card:#ffffff] dark:[--card:#0a0828]"
     >
       <div
         ref={ref}
@@ -127,8 +134,8 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
 
         <span className="pointer-events-none absolute left-3.5 top-8 z-10 text-[11px] font-medium tabular-nums text-white/85">{pad(active + 1)} / {pad(n)}</span>
 
-        <button type="button" aria-pressed={picked} aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`} onClick={() => onToggle(current.label)} className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${picked ? "bg-brand-rose" : "bg-black/45 hover:bg-black/65"}`}>
-          <Heart size={16} className={picked ? "fill-current" : ""} />
+        <button type="button" aria-pressed={picked} aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`} onClick={() => onToggle(current.label)} className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-[background-color,transform] duration-150 active:scale-90 ${picked ? "bg-brand-rose" : "bg-black/45 backdrop-blur-sm hover:bg-black/65"}`}>
+          <Heart size={16} className={`transition-transform duration-200 ${picked ? "scale-110 fill-current" : ""}`} />
         </button>
 
         <button type="button" aria-label="Previous" onClick={() => paginate(-1)} className={`${ctrl} absolute left-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}><ChevronLeft size={16} /></button>
