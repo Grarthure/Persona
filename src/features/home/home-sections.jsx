@@ -1,8 +1,7 @@
-// home-sections.jsx: Home page bo'limlari. Matn va ma'lumot home-data.js dan keladi.
 "use client"
 
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useSpring } from "motion/react"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react"
 import { ArrowRight, ChevronDown, Clapperboard, Mountain, Music, X } from "lucide-react"
 import { glowBackground } from "@/features/profile/profile-lib"
 import { Panel, gradientText } from "@/features/profile/profile-ui"
@@ -185,20 +184,89 @@ export function Hero({ cta }) {
  *  - planshet: 2 ustunli grid
  *  - desktop: 3 ustunli grid, o'rtadagi ustun pastroqdan boshlanadi (zinapoya effekti)
  */
+/** Current grid column count: 1 (phone scroller), 2 (tablet), 3 (desktop) */
+/* ================= 2. INTEREST CARDS ================= */
+
+/** Current column count: 1 (phone scroller), 2 (tablet), 3 (desktop) */
+function useColumns() {
+  const [cols, setCols] = useState(3)
+  useEffect(() => {
+    const md = window.matchMedia("(min-width: 768px)")
+    const lg = window.matchMedia("(min-width: 1024px)")
+    const update = () => setCols(lg.matches ? 3 : md.matches ? 2 : 1)
+    update()
+    md.addEventListener("change", update)
+    lg.addEventListener("change", update)
+    return () => {
+      md.removeEventListener("change", update)
+      lg.removeEventListener("change", update)
+    }
+  }, [])
+  return cols
+}
+
+/**
+ * dir: -1 = drifts up-left, 0 = straight up, 1 = up-right.
+ * Scroll-linked: converges toward the center on entry, rests while you read,
+ * fans outward as you scroll past.
+ */
+function CardSlot({ dir, spread, rise, delay, children }) {
+  const ref = useRef(null)
+  const reduced = usePrefersReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] })
+
+  const rawX = useTransform(scrollYProgress, [0, 0.35, 0.65, 1], [-dir * spread, 0, 0, dir * spread])
+  const rawY = useTransform(scrollYProgress, [0, 1], [rise, -rise])
+  const x = useSpring(rawX, { stiffness: 110, damping: 24, mass: 0.5 })
+  const y = useSpring(rawY, { stiffness: 110, damping: 24, mass: 0.5 })
+
+  return (
+    // outer: plain wrapper that owns the layout size and the scroll target (never transformed)
+    <div ref={ref} className="w-[82%] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+      <motion.div style={reduced ? undefined : { x, y }} className="h-full">
+        <motion.div
+          initial={reduced ? false : { opacity: 0, scale: 0.92, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ type: "spring", stiffness: 90, damping: 18, delay }}
+          className="h-full"
+        >
+          {children}
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
+
 export function InterestCards({ picks, onToggle }) {
+  const cols = useColumns()
+  const total = INTEREST_CARDS.length
+
   return (
     <Section id="interests" className="pt-4!">
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 scrollbar-none md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:pb-10 lg:*:nth-[3n+2]:mt-10 [&::-webkit-scrollbar]:hidden">
-        {INTEREST_CARDS.map((card, i) => (
-          <Reveal key={card.id} delay={(i % 3) * 80} className="h-full w-[82%] shrink-0 snap-center md:w-auto">
-            <InterestCard card={card} index={i} picks={picks} onToggle={onToggle} />
-          </Reveal>
-        ))}
+      <div className="md:overflow-x-clip">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-6 scrollbar-none md:mx-0 md:snap-none md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 lg:py-16 [&::-webkit-scrollbar]:hidden">
+          {INTEREST_CARDS.map((card, i) => {
+            // position inside its row decides the direction
+            const row = Math.floor(i / cols)
+            const inRow = Math.min(cols, total - row * cols)
+            const pos = i % cols
+            const dir = cols === 1 ? 0 : inRow === 1 ? 0 : (pos / (inRow - 1)) * 2 - 1
+
+            const spread = cols === 1 ? 0 : cols === 2 ? 40 : 90 // sideways travel, px
+            const rise = cols === 1 ? 0 : dir === 0 ? 80 : 40 // upward travel, px
+
+            return (
+              <CardSlot key={card.id} dir={dir} spread={spread} rise={rise} delay={(pos % 3) * 0.08}>
+                <InterestCard card={card} index={i} picks={picks} onToggle={onToggle} />
+              </CardSlot>
+            )
+          })}
+        </div>
       </div>
     </Section>
   )
 }
-
 /* ================= 3. WHAT PEOPLE CAN EXPRESS ================= */
 
 // Chiplar turli o'lchamda: "bulut" ko'rinishi uchun
