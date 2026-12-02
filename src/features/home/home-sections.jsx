@@ -13,7 +13,7 @@ import { CONTAINER, CtaLink, Marquee, Reveal, Section, SectionHeading } from "./
 const TINT = "bg-brand-violet/3 dark:bg-white/2"
 const EASE = [0.22, 1, 0.36, 1]
 
-/* ================= 1. HERO ================= */
+/* Hero section */
 
 function PersonaPreview({ persona }) {
   return (
@@ -59,7 +59,7 @@ function PersonaPreview({ persona }) {
   )
 }
 
-/** Kursor yo'nalishiga qarab yengil 3D egilish (faqat transform) */
+/** Adds a subtle 3D tilt based on pointer movement. */
 function Tilt({ children }) {
   const rx = useSpring(0, { stiffness: 160, damping: 16 })
   const ry = useSpring(0, { stiffness: 160, damping: 16 })
@@ -108,7 +108,7 @@ export function Hero({ cta }) {
   const persona = HERO_PERSONAS[index]
   const [before, after] = HERO.question.split(HERO.highlight)
 
-  // Namunaviy profillar har 5 soniyada almashadi (hover/focus yoki "reduced motion" da to'xtaydi)
+  // Rotate sample profiles every 5 seconds unless paused or reduced motion is enabled.
   useEffect(() => {
     if (paused || reduced) return
     const id = setInterval(() => setIndex((i) => (i + 1) % HERO_PERSONAS.length), 5000)
@@ -176,18 +176,7 @@ export function Hero({ cta }) {
   )
 }
 
-/* ================= 2. INTEREST CARDS ================= */
 
-/**
- * Ota konteyner uslubi:
- *  - telefon: kartalar yonma-yon, barmoq bilan suriladi (scroll-snap), keyingi karta "mo'ralab" turadi
- *  - planshet: 2 ustunli grid
- *  - desktop: 3 ustunli grid, o'rtadagi ustun pastroqdan boshlanadi (zinapoya effekti)
- */
-/** Current grid column count: 1 (phone scroller), 2 (tablet), 3 (desktop) */
-/* ================= 2. INTEREST CARDS ================= */
-
-/** Current column count: 1 (phone scroller), 2 (tablet), 3 (desktop) */
 function useColumns() {
   const [cols, setCols] = useState(3)
   useEffect(() => {
@@ -205,11 +194,7 @@ function useColumns() {
   return cols
 }
 
-/**
- * dir: -1 = drifts up-left, 0 = straight up, 1 = up-right.
- * Scroll-linked: converges toward the center on entry, rests while you read,
- * fans outward as you scroll past.
- */
+/** Moves cards toward the center as they enter view and outward as they leave. */
 function CardSlot({ dir, spread, rise, delay, children }) {
   const ref = useRef(null)
   const reduced = usePrefersReducedMotion()
@@ -221,7 +206,7 @@ function CardSlot({ dir, spread, rise, delay, children }) {
   const y = useSpring(rawY, { stiffness: 110, damping: 24, mass: 0.5 })
 
   return (
-    // outer: plain wrapper that owns the layout size and the scroll target (never transformed)
+    // Keep the scroll target untransformed so its layout measurements remain stable.
     <div ref={ref} className="w-[82%] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
       <motion.div style={reduced ? undefined : { x, y }} className="h-full">
         <motion.div
@@ -247,7 +232,7 @@ export function InterestCards({ picks, onToggle }) {
       <div className="md:overflow-x-clip">
         <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-6 scrollbar-none md:mx-0 md:snap-none md:flex-wrap md:justify-center md:gap-6 md:overflow-visible md:px-0 lg:py-16 [&::-webkit-scrollbar]:hidden">
           {INTEREST_CARDS.map((card, i) => {
-            // position inside its row decides the direction
+            // Set the movement direction based on the card position in its row.
             const row = Math.floor(i / cols)
             const inRow = Math.min(cols, total - row * cols)
             const pos = i % cols
@@ -267,9 +252,9 @@ export function InterestCards({ picks, onToggle }) {
     </Section>
   )
 }
-/* ================= 3. WHAT PEOPLE CAN EXPRESS ================= */
+/* Expression options */
 
-// Chiplar turli o'lchamda: "bulut" ko'rinishi uchun
+// Vary chip sizes to create a cloud-like layout.
 const CHIP_SIZES = ["px-4 py-2 text-sm", "px-6 py-3 text-lg", "px-5 py-2.5 text-base", "px-4 py-2 text-sm", "px-6 py-3 text-lg"]
 
 export function Express() {
@@ -335,7 +320,7 @@ export function Express() {
   )
 }
 
-/* ================= 4. FRIENDS WITH SHARED INTERESTS (marquee) ================= */
+/* Friends with shared interests */
 
 function PersonCard({ person, picks }) {
   const shared = person.picks.filter((p) => picks.includes(p)).length
@@ -386,7 +371,7 @@ export function Friends({ picks, onToggle, onClear, cta }) {
     <Section className="overflow-hidden">
       <SectionHeading title={FRIENDS.title} text={FRIENDS.text} />
 
-      {/* Tanlanganlar: kartalardagi ♥ lar shu yerga tushadi */}
+      {/* Selected interests from the cards appear here. */}
       <div className="mx-auto mb-10 flex max-w-3xl flex-wrap items-center justify-center gap-2">
         {picks.length === 0 ? (
           <p className="text-sm text-muted-foreground">{FRIENDS.empty}</p>
@@ -444,7 +429,7 @@ export function Friends({ picks, onToggle, onClear, cta }) {
   )
 }
 
-/* ================= FAQ (o'zgartirilmagan) ================= */
+/* FAQ */
 
 export function Faq() {
   const [open, setOpen] = useState(0)
@@ -486,7 +471,7 @@ export function Faq() {
   )
 }
 
-/* ================= 5. FINAL CTA ================= */
+/* Final call to action */
 
 export function FinalCta({ cta }) {
   return (

@@ -1,9 +1,23 @@
-// home-data.js: Home page'dagi BARCHA matn va ma'lumotlar shu yerda.
+
 import {
-  BookOpen, Brush, Clapperboard, Cpu, Flame, Gamepad2, Lightbulb, MapPin, Music, Puzzle, Smile, Swords, Target, Trophy, Zap,
+  BookOpen,
+  Brush,
+  Clapperboard,
+  Cpu,
+  Flame,
+  Gamepad2,
+  Lightbulb,
+  MapPin,
+  Music,
+  Puzzle,
+  Smile,
+  Swords,
+  Target,
+  Trophy,
+  Zap,
 } from "lucide-react"
 
-// Loyihangizdagi haqiqiy yo'llarga moslang
+// Match these paths to your project.
 export const ROUTES = {
   signup: "/signup",
   login: "/login",
@@ -11,48 +25,47 @@ export const ROUTES = {
 }
 
 /*
- * RASMLAR:
- * Har item'da `cover` bor, rasm avtomatik topiladi (home-lib.js ichida):
- *   movie   -> iTunes poster          album   -> iTunes albom muqovasi
- *   anime   -> Jikan (MyAnimeList)    steam   -> Steam o'yin muqovasi (q = appid)
- *   keyword -> mavzuga mos foto (hobby / lifestyle)
- * O'zingizning rasmingiz uchun item'ga `image` qo'shing, u hammadan ustun turadi:
- *   image: "https://.../interstellar.jpg"   yoki   image: "/images/interstellar.jpg"  (public/ ichida)
- * Rasm topilmasa karta gradient + sarlavha bilan chiroyli turadi.
+ * Image sources:
+ * - movie: iTunes movie poster
+ * - album: iTunes album cover
+ * - anime: MyAnimeList poster
+ * - steam: Steam game cover (cover value = app ID)
+ * - keyword: relevant hobby or lifestyle image
+ *
+ * Use `image` to provide a custom image URL or public path.
+ * If no image is found, the card displays its gradient and title.
  */
 
-
-
 export const INTEREST_COVERS = {
-  // HOBBIES
+  // Hobbies
   drawing: "/interests/hobby/drawing.webp",
   gaming: "/interests/hobby/gaming.webp",
   hiking: "/interests/hobby/hiking.webp",
   mangareading: "/interests/hobby/mangareading.webp",
   music: "/interests/hobby/music.webp",
 
-  // TASTE — ANIME & MANGA
+  // Anime and manga
   aot: "/interests/taste/aot.webp",
   bleach: "/interests/taste/bleach.webp",
   jjk: "/interests/taste/jjk.webp",
   deathnote: "/interests/taste/deathnote.webp",
   steinsgate: "/interests/taste/steinsgate.webp",
 
-  // TASTE — MOVIES
+  // Movies
   inception: "/interests/taste/inception.webp",
   interstellar: "/interests/taste/interstellar.webp",
   parasite: "/interests/taste/parasite.webp",
   breakingbad: "/interests/taste/breakingbad.webp",
   whiplash: "/interests/taste/whiplash.webp",
 
-  // TASTE — GAMING
+  // Gaming
   csgo2: "/interests/taste/csgo2.webp",
   eldenring: "/interests/taste/eldenring.webp",
   hollowknight: "/interests/taste/hollowknight.webp",
   minecraft: "/interests/taste/minecraft.webp",
   persona: "/interests/taste/persona.webp",
 
-  // TASTE — MUSIC
+  // Music
   xxxtentacion: "/interests/taste/xxxtentacion.webp",
   michael: "/interests/taste/mj.webp",
   theweeknd: "/interests/taste/theweeknd.webp",
@@ -60,18 +73,17 @@ export const INTEREST_COVERS = {
   gorillaz: "/interests/taste/gorillazz.webp",
 }
 
-
-/* ---------- 1. Hero ---------- */
+/* Hero section */
 export const HERO = {
   question: "What are you passionate about?",
-  highlight: "passionate", // gradient bilan ajratiladigan so'z
+  highlight: "passionate",
   lead: "Want to find friends who share your interests?",
   text: "Create your Persona and let people discover what makes you, you.",
   cta: "Create your Persona",
   secondary: "Browse interests",
 }
 
-// Hero'dagi aylanib turuvchi namunaviy profillar (to'qima). colors: [[h,s,l] x3]
+// Sample profiles shown in the rotating hero demo.
 export const HERO_PERSONAS = [
   {
     id: "luna",
@@ -105,8 +117,10 @@ export const HERO_PERSONAS = [
   },
 ]
 
-/* ---------- 2. Interest cards ---------- */
-// Har karta: savol + ichida aylanuvchi rasmli slayd. label = tanlov kaliti (barcha item'lar bo'yicha noyob).
+/* Interest cards */
+
+// Each card contains a question and rotating image slides.
+// `label` must be unique across all items.
 
 export const INTEREST_CARDS = [
   {
@@ -376,13 +390,11 @@ export const INTEREST_CARDS = [
         from: "hsl(190 45% 20%)",
         to: "hsl(210 70% 52%)",
       },
-    
     ],
   },
 ]
 
-
-/* ---------- 3. What people can express ---------- */
+/* Profile expression options */
 export const EXPRESS = {
   title: "Not just music and movies.",
   text: "Whatever you care about has a place on your profile.",
@@ -406,7 +418,7 @@ export const EXPRESS = {
   ],
 }
 
-/* ---------- 4. Friends with shared interests ---------- */
+/* Friends with shared interests */
 export const FRIENDS = {
   title: "Find people who get your interests.",
   text: "Meet people who love the same music, obsess over the same movies, play the same games, or share your hobbies.",
@@ -414,7 +426,10 @@ export const FRIENDS = {
   hint: "Tap the heart on any card above to add it here.",
   empty: "Tap the heart on a few cards above to see who shares them.",
   defaultPicks: ["Interstellar", "The Weeknd", "Attack on Titan"],
-  // To'qima namunaviy odamlar (marquee'da aylanadi). picks = INTEREST_CARDS ichidagi label'lar. hue = avatar rangi.
+
+  // Sample profiles displayed in the marquee.
+  // `picks` contains labels from INTEREST_CARDS.
+  // `hue` defines the avatar color.
   people: [
     { name: "Maya", handle: "maya.frames", hue: 330, picks: ["Interstellar", "Whiplash", "The Weeknd", "Frank Ocean", "Photography", "Hiking"] },
     { name: "Jasur", handle: "jasur.gg", hue: 200, picks: ["Elden Ring", "Valorant", "Death Note", "Attack on Titan", "Bleach", "Road trips"] },
@@ -429,16 +444,31 @@ export const FRIENDS = {
   ],
 }
 
-/* ---------- FAQ (o'zgartirilmagan) ---------- */
+/* Frequently asked questions */
 export const FAQS = [
-  { q: "What is Persona?", a: "Persona is a profile that shows who you are through your taste: interests, blocks, playlists and traits, all on one shareable page." },
-  { q: "What can I put on my profile?", a: "A banner, an avatar, a bio, links, interests, up to three Spotify playlists and blocks (quotes, traits, favorites and links)." },
-  { q: "How does resonance work?", a: "Resonance compares what you and another person have in common, such as interests and traits, and turns the overlap into a percentage. Try the live demo above." },
-  { q: "Can I control what others see?", a: "Yes. Your profile has privacy settings, so you decide what is public and what stays hidden, like your email." },
-  { q: "Can I change my banner and avatar later?", a: "Anytime. Upload a new image, drag it into position and zoom. The glow under your banner updates to match its colors." },
+  {
+    q: "What is Persona?",
+    a: "Persona is a profile that shows who you are through your taste: interests, blocks, playlists and traits, all on one shareable page.",
+  },
+  {
+    q: "What can I put on my profile?",
+    a: "A banner, an avatar, a bio, links, interests, up to three Spotify playlists and blocks (quotes, traits, favorites and links).",
+  },
+  {
+    q: "How does resonance work?",
+    a: "Resonance compares what you and another person have in common, such as interests and traits, and turns the overlap into a percentage. Try the live demo above.",
+  },
+  {
+    q: "Can I control what others see?",
+    a: "Yes. Your profile has privacy settings, so you decide what is public and what stays hidden, like your email.",
+  },
+  {
+    q: "Can I change my banner and avatar later?",
+    a: "Anytime. Upload a new image, drag it into position and zoom. The glow under your banner updates to match its colors.",
+  },
 ]
 
-/* ---------- 5. Final CTA ---------- */
+/* Final call to action */
 export const FINAL = {
   title: "Your interests are a good place to start.",
   text: "Create your Persona. Discover people with something in common.",

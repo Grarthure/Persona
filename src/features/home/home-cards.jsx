@@ -1,4 +1,4 @@
-// home-cards.jsx: interest karta.
+
 "use client"
 
 import { memo, useCallback, useEffect, useState } from "react"
@@ -8,21 +8,21 @@ import { preloadCovers, useCover, useInView, usePrefersReducedMotion } from "./h
 
 const EASE = [0.22, 1, 0.36, 1]
 
-// dir: 1 = keyingisi (o'ngdan kiradi), -1 = oldingisi (chapdan kiradi)
+// Direction: 1 enters from the right; -1 enters from the left.
 const slideVariants = {
   enter: (dir) => ({ x: dir > 0 ? "28%" : "-28%", opacity: 0 }),
   center: { x: 0, opacity: 1 },
   exit: (dir) => ({ x: dir > 0 ? "-28%" : "28%", opacity: 0 }),
 }
 
-// Matn bir-bir chiqadi
+// Reveal text items in sequence.
 const textParent = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }
 const textChild = {
   hidden: { opacity: 0, y: 14 },
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
 }
 
-/** Rasm (yoki gradient) + pastida sarlavha va tavsif */
+/** Displays a cover image or gradient with its title and description. */
 function Slide({ item }) {
   const src = useCover(item)
   const [failed, setFailed] = useState(false)
@@ -32,7 +32,7 @@ function Slide({ item }) {
   return (
     <div className="h-full w-full" style={{ backgroundImage: `linear-gradient(160deg, ${item.from}, ${item.to})` }}>
       {src && !failed && (
-        // Slayd paydo bo'lganda rasm sekin kichrayadi (zoom-out)
+        // Zoom out the cover as the slide appears.
         <motion.div
           className="h-full w-full"
           initial={{ scale: 1.18 }}
@@ -75,11 +75,11 @@ const ctrl =
 const pad = (n) => String(n).padStart(2, "0")
 
 /**
- * picks: tanlanganlar (butun sahifada umumiy, Friends bo'limi shundan foydalanadi).
- * index: kartalar bir vaqtda almashmasligi uchun avto-almashish tezligini biroz farqlaydi.
+ * `picks` contains selected items shared with the Friends section.
+ * `index` offsets autoplay timing so cards do not advance simultaneously.
  *
- * Avto-almashishni progress chizig'ining CSS animatsiyasi boshqaradi: chiziq to'lgach
- * onAnimationEnd keyingi slaydni ochadi. Hover yoki ekrandan chiqishda animatsiya pauza bo'ladi.
+ * The progress animation controls autoplay. It pauses on hover or when the card
+ * leaves the viewport; when the animation ends, the next slide is shown.
  */
 export const InterestCard = memo(function InterestCard({ card, index, picks, onToggle }) {
   const { items } = card
@@ -89,7 +89,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const [ref, visible] = useInView({ once: false })
   const reduced = usePrefersReducedMotion()
 
-  // Kursor harakati: yorug'lik (mx, my — foiz) va egilish (rx, ry — gradus)
+  // Mouse position controls the highlight and 3D tilt.
   const spring = { stiffness: 150, damping: 18 }
   const mx = useSpring(50, spring)
   const my = useSpring(0, spring)
@@ -109,7 +109,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const current = items[active]
   const picked = picks.includes(current.label)
 
-  // Fon: tepada yumshoq rang + karta foni + kursorga ergashuvchi yorqin chegara
+  // Layered card background with a cursor-following highlight.
   const background = useMotionTemplate`
     radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%) padding-box,
     linear-gradient(var(--card), var(--card)) padding-box,
@@ -135,7 +135,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
 
   return (
     <div className="group/card relative h-full">
-      {/* Karta ostidagi rangli nur */}
+      {/* Glow beneath the card. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-8 -bottom-3 h-14 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover/card:opacity-60"
@@ -178,13 +178,13 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
             </motion.div>
           </AnimatePresence>
 
-          {/* Hover'da rasm ustidan o'tadigan yorug' chiziq */}
+          {/* Hover highlight sweep. */}
           <span
             aria-hidden
             className="pointer-events-none absolute inset-y-0 left-0 z-5 w-2/5 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-none group-hover:translate-x-[350%] group-hover:opacity-100 group-hover:transition-[transform,opacity] group-hover:duration-700 group-hover:ease-out"
           />
 
-          {/* Progress chiziqlari */}
+          {/* Slide progress indicators. */}
           <div className="absolute inset-x-3 top-2.5 z-10 flex gap-1.5">
             {items.map((item, i) => (
               <button
@@ -214,7 +214,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
             {pad(active + 1)} / {pad(n)}
           </span>
 
-          {/* Yurakcha: bosilganda sakraydi va halqa tarqaladi */}
+          {/* Favorite button with a scale animation and expanding ring. */}
           <button
             type="button"
             aria-pressed={picked}
@@ -266,7 +266,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
           <h3 className="mt-1.5 text-base font-semibold leading-snug">{card.question}</h3>
           {card.text && <p className="mt-1 text-sm text-muted-foreground">{card.text}</p>}
 
-          {/* Chiplar: faol chip orqasidagi gradient bir chipdan ikkinchisiga sirpanadi */}
+          {/* The active chip uses a sliding gradient. */}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {items.map((item, i) => {
               const isActive = i === active
