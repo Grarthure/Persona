@@ -1,4 +1,3 @@
-// home-sections.jsx: Home page sections.
 "use client"
 
 import { useEffect, useState } from "react"
@@ -14,46 +13,30 @@ import { CONTAINER, CtaLink, Marquee, Reveal, Section, SectionHeading } from "./
 const TINT = "bg-brand-violet/3 dark:bg-white/2"
 const EASE = [0.22, 1, 0.36, 1]
 
-/* Hero section */
-
 function PersonaPreview({ persona }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.4, ease: EASE }}
+      transition={{ duration: 0.35, ease: EASE }}
       className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828]"
     >
       <div className="h-28 sm:h-36" style={{ backgroundImage: bannerGradient(persona.colors) }} />
       <div className="px-5 pb-6 sm:px-7" style={{ backgroundImage: glowBackground(persona.colors) }}>
         <div className="-mt-10 flex items-end justify-between gap-3">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue font-saira-stencil text-3xl text-white dark:border-[#0a0828]">
-            {persona.name[0]}
-          </div>
-          <span className="mb-1 rounded-full bg-brand-violet/10 px-3 py-1 text-xs font-semibold text-brand-violet dark:text-brand-textc">
-            {persona.inCommon} in common
-          </span>
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue font-saira-stencil text-3xl text-white dark:border-[#0a0828]">{persona.name[0]}</div>
+          <span className="mb-1 rounded-full bg-brand-violet/10 px-3 py-1 text-xs font-semibold text-brand-violet dark:text-brand-textc">{persona.inCommon} in common</span>
         </div>
-
         <h3 className="mt-3 text-xl font-semibold">{persona.name}</h3>
         <p className="text-sm text-muted-foreground">@{persona.username}</p>
         <p className="mt-3 text-sm leading-relaxed text-foreground/80">{persona.bio}</p>
-
         <div className="mt-4 flex flex-wrap gap-2">
-          {persona.tags.map((tag) => (
-            <span key={tag} className="rounded-full border border-brand-violet/25 bg-brand-violet/5 px-3 py-1 text-xs font-medium dark:border-white/15 dark:bg-white/5">
-              {tag}
-            </span>
-          ))}
+          {persona.tags.map((tag) => <span key={tag} className="rounded-full border border-brand-violet/25 bg-brand-violet/5 px-3 py-1 text-xs font-medium dark:border-white/15 dark:bg-white/5">{tag}</span>)}
         </div>
-
         <div className="mt-5 flex items-center gap-3 rounded-xl border border-brand-violet/20 bg-brand-violet/5 px-4 py-3 dark:border-white/10 dark:bg-white/5">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1DB954] text-sm font-bold text-black">♪</span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{persona.playlist}</p>
-            <p class="text-xs text-muted-foreground">Playlist · Spotify</p>
-          </div>
+          <div className="min-w-0"><p className="truncate text-sm font-semibold">{persona.playlist}</p><p className="text-xs text-muted-foreground">Playlist · Spotify</p></div>
         </div>
       </div>
     </motion.div>
@@ -68,14 +51,8 @@ const BADGES = [
 
 function FloatingBadges() {
   return BADGES.map(({ icon: Icon, text, pos }, i) => (
-    <motion.span
-      key={text}
-      animate={{ y: [0, -8, 0] }}
-      transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut" }}
-      className={`pointer-events-none absolute z-10 hidden items-center gap-2 rounded-full border border-brand-violet/25 bg-white px-3.5 py-2 text-xs font-medium shadow-sm lg:inline-flex dark:border-white/15 dark:bg-[#0a0828] ${pos}`}
-    >
-      <Icon size={13} className="text-brand-violet dark:text-brand-textc" />
-      {text}
+    <motion.span key={text} animate={{ y: [0, -6, 0] }} transition={{ duration: 5 + i, repeat: Infinity, ease: "easeInOut" }} className={`pointer-events-none absolute z-10 hidden items-center gap-2 rounded-full border border-brand-violet/25 bg-white px-3.5 py-2 text-xs font-medium shadow-sm lg:inline-flex dark:border-white/15 dark:bg-[#0a0828] ${pos}`}>
+      <Icon size={13} className="text-brand-violet dark:text-brand-textc" />{text}
     </motion.span>
   ))
 }
@@ -96,44 +73,18 @@ export function Hero({ cta }) {
   return (
     <section className="pb-16 pt-32 sm:pb-24 sm:pt-40" style={{ backgroundImage: glowBackground(persona.colors) }}>
       <div className={`${CONTAINER} grid items-center gap-14 lg:grid-cols-2 lg:gap-20`}>
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-          <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
-            {before}<span className={gradientText}>{HERO.highlight}</span>{after}
-          </h1>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+          <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">{before}<span className={gradientText}>{HERO.highlight}</span>{after}</h1>
           <p className="mt-6 max-w-xl text-xl text-foreground/85 sm:text-2xl">{HERO.lead}</p>
-          <p class="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{HERO.text}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <CtaLink href={cta.href}>{cta.label}<ArrowRight size={16} /></CtaLink>
-            <CtaLink href="#interests" variant="ghost">{HERO.secondary}</CtaLink>
-          </div>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">{HERO.text}</p>
+          <div className="mt-8 flex flex-wrap gap-3"><CtaLink href={cta.href}>{cta.label}<ArrowRight size={16} /></CtaLink><CtaLink href="#interests" variant="ghost">{HERO.secondary}</CtaLink></div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-          className="relative mx-auto w-full max-w-lg"
-        >
+        <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.1, ease: EASE }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} className="relative mx-auto w-full max-w-lg">
           <FloatingBadges />
-          <AnimatePresence mode="wait">
-            <PersonaPreview key={persona.id} persona={persona} />
-          </AnimatePresence>
+          <AnimatePresence mode="wait"><PersonaPreview key={persona.id} persona={persona} /></AnimatePresence>
           <div className="mt-4 flex items-center justify-center gap-2" role="tablist" aria-label="Sample profiles">
-            {HERO_PERSONAS.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Show ${p.name}`}
-                onClick={() => setIndex(i)}
-                className={`h-2 cursor-pointer rounded-full transition-[width,background-color] ${i === index ? "w-6 bg-brand-violet" : "w-2 bg-brand-violet/30 hover:bg-brand-violet/50"}`}
-              />
-            ))}
+            {HERO_PERSONAS.map((p, i) => <button key={p.id} type="button" role="tab" aria-selected={i === index} aria-label={`Show ${p.name}`} onClick={() => setIndex(i)} className={`h-2 cursor-pointer rounded-full transition-[width,background-color] ${i === index ? "w-6 bg-brand-violet" : "w-2 bg-brand-violet/30 hover:bg-brand-violet/50"}`} />)}
           </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">Sample profiles</p>
         </motion.div>
@@ -146,11 +97,7 @@ export function InterestCards({ picks, onToggle }) {
   return (
     <Section id="interests" className="pt-4!">
       <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 scrollbar-none md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:pb-10 lg:*:nth-[3n+2]:mt-10 [&::-webkit-scrollbar]:hidden">
-        {INTEREST_CARDS.map((card, i) => (
-          <Reveal key={card.id} delay={(i % 3) * 80} className="h-full w-[82%] shrink-0 snap-center md:w-auto">
-            <InterestCard card={card} index={i} picks={picks} onToggle={onToggle} />
-          </Reveal>
-        ))}
+        {INTEREST_CARDS.map((card, i) => <Reveal key={card.id} delay={(i % 3) * 70} className="h-full w-[82%] shrink-0 snap-center md:w-auto"><InterestCard card={card} index={i} picks={picks} onToggle={onToggle} /></Reveal>)}
       </div>
     </Section>
   )
@@ -166,7 +113,7 @@ export function Express() {
 
   useEffect(() => {
     if (manual || reduced || !visible) return
-    const id = setInterval(() => setOpen((i) => (i + 1) % EXPRESS.items.length), 3200)
+    const id = setInterval(() => setOpen((i) => (i + 1) % EXPRESS.items.length), 4000)
     return () => clearInterval(id)
   }, [manual, reduced, visible])
 
@@ -178,25 +125,9 @@ export function Express() {
           {EXPRESS.items.map(({ label, icon: Icon, example }, i) => {
             const isOpen = i === open
             return (
-              <motion.button
-                key={label}
-                layout
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => { setOpen(isOpen ? -1 : i); setManual(true) }}
-                transition={{ layout: { type: "spring", stiffness: 380, damping: 34 } }}
-                style={{ borderRadius: 22 }}
-                className={`cursor-pointer border text-left font-medium ${isOpen ? "max-w-xs border-transparent bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue px-5 py-3 text-base text-white" : `${CHIP_SIZES[i % CHIP_SIZES.length]} border-brand-violet/25 bg-white hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5`}`}
-              >
-                <motion.span layout="position" className="flex items-center gap-2">
-                  <Icon size={isOpen ? 16 : 15} className={isOpen ? "" : "text-brand-violet dark:text-brand-textc"} />
-                  {label}
-                </motion.span>
-                {isOpen && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.12 }} className="mt-2 text-sm font-normal leading-snug text-white/90">
-                    {example}
-                  </motion.p>
-                )}
+              <motion.button key={label} layout type="button" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? -1 : i); setManual(true) }} transition={{ layout: { type: "spring", stiffness: 340, damping: 32 } }} style={{ borderRadius: 22 }} className={`cursor-pointer border text-left font-medium ${isOpen ? "max-w-xs border-transparent bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue px-5 py-3 text-base text-white" : `${CHIP_SIZES[i % CHIP_SIZES.length]} border-brand-violet/25 bg-white hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5`}`}>
+                <motion.span layout="position" className="flex items-center gap-2"><Icon size={isOpen ? 16 : 15} className={isOpen ? "" : "text-brand-violet dark:text-brand-textc"} />{label}</motion.span>
+                {isOpen && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="mt-2 text-sm font-normal leading-snug text-white/90">{example}</motion.p>}
               </motion.button>
             )
           })}
@@ -208,28 +139,16 @@ export function Express() {
 }
 
 function PersonCard({ person, picks }) {
-  const shared = person.picks.filter((p) => picks.includes(p)).length
+  const selected = new Set(picks)
+  const shared = person.picks.filter((p) => selected.has(p)).length
   return (
-    <li className="w-75 cursor-pointer shrink-0 rounded-2xl border border-brand-violet/20 bg-white p-4 dark:border-white/10 dark:bg-[#0a0828]">
+    <li className="w-75 shrink-0 rounded-2xl border border-brand-violet/20 bg-white p-4 dark:border-white/10 dark:bg-[#0a0828]">
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ backgroundImage: `linear-gradient(135deg, hsl(${person.hue} 75% 55%), hsl(${person.hue + 50} 75% 48%))` }}>
-          {person.name[0]}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold">{person.name}</p>
-          <p className="truncate text-xs text-muted-foreground">@{person.handle}</p>
-        </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${shared ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white" : "bg-brand-violet/10 text-muted-foreground"}`}>
-          {shared} in common
-        </span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ backgroundImage: `linear-gradient(135deg, hsl(${person.hue} 75% 55%), hsl(${person.hue + 50} 75% 48%))` }}>{person.name[0]}</span>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{person.name}</p><p className="truncate text-xs text-muted-foreground">@{person.handle}</p></div>
+        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${shared ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white" : "bg-brand-violet/10 text-muted-foreground"}`}>{shared} in common</span>
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {person.picks.map((tag) => (
-          <span key={tag} className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${picks.includes(tag) ? "bg-brand-violet/15 text-brand-violet ring-1 ring-brand-violet/40 dark:text-brand-textc" : "bg-black/5 text-muted-foreground dark:bg-white/5"}`}>
-            {tag}
-          </span>
-        ))}
-      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">{person.picks.map((tag) => <span key={tag} className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${selected.has(tag) ? "bg-brand-violet/15 text-brand-violet ring-1 ring-brand-violet/40 dark:text-brand-textc" : "bg-black/5 text-muted-foreground dark:bg-white/5"}`}>{tag}</span>)}</div>
     </li>
   )
 }
@@ -242,36 +161,17 @@ export function Friends({ picks, onToggle, onClear, cta }) {
     <Section className="overflow-hidden">
       <SectionHeading title={FRIENDS.title} text={FRIENDS.text} />
       <div className="mx-auto mb-10 flex max-w-3xl flex-wrap items-center justify-center gap-2">
-        {picks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{FRIENDS.empty}</p>
-        ) : (
-          <>
-            <AnimatePresence initial={false}>
-              {picks.map((tag) => (
-                <motion.button key={tag} layout initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }} type="button" aria-label={`Remove ${tag}`} onClick={() => onToggle(tag)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue px-3.5 py-1.5 text-xs font-medium text-white">
-                  {tag}<X size={12} />
-                </motion.button>
-              ))}
-            </AnimatePresence>
-            <button type="button" onClick={onClear} className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand-violet/10">Clear</button>
-          </>
-        )}
+        {picks.length === 0 ? <p className="text-sm text-muted-foreground">{FRIENDS.empty}</p> : <>
+          <AnimatePresence initial={false}>{picks.map((tag) => <motion.button key={tag} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.16 }} type="button" aria-label={`Remove ${tag}`} onClick={() => onToggle(tag)} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue px-3.5 py-1.5 text-xs font-medium text-white">{tag}<X size={12} /></motion.button>)}</AnimatePresence>
+          <button type="button" onClick={onClear} className="cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-brand-violet/10">Clear</button>
+        </>}
       </div>
-
       <div className="relative -mx-4 space-y-4 sm:-mx-6 lg:-mx-10">
-        {rows.map((people, i) => (
-          <Marquee key={i} reverse={i === 1} duration={i === 0 ? 55 : 65}>
-            {people.map((person) => <PersonCard key={person.handle} person={person} picks={picks} />)}
-          </Marquee>
-        ))}
+        {rows.map((people, i) => <Marquee key={i} reverse={i === 1} duration={i === 0 ? 55 : 65}>{people.map((person) => <PersonCard key={person.handle} person={person} picks={picks} />)}</Marquee>)}
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-linear-to-r from-background to-transparent sm:w-40" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-linear-to-l from-background to-transparent sm:w-40" />
       </div>
-
-      <div className="mt-12 flex flex-col items-center gap-3">
-        <CtaLink href={cta.href}>{FRIENDS.cta}<ArrowRight size={16} /></CtaLink>
-        <p className="text-xs text-muted-foreground">{FRIENDS.hint}</p>
-      </div>
+      <div className="mt-12 flex flex-col items-center gap-3"><CtaLink href={cta.href}>{FRIENDS.cta}<ArrowRight size={16} /></CtaLink><p className="text-xs text-muted-foreground">{FRIENDS.hint}</p></div>
     </Section>
   )
 }
@@ -284,18 +184,7 @@ export function Faq() {
       <div className="mx-auto max-w-3xl space-y-3">
         {FAQS.map(({ q, a }, i) => {
           const isOpen = open === i
-          return (
-            <Panel key={q} className="p-0!">
-              <h3>
-                <button type="button" aria-expanded={isOpen} aria-controls={`faq-panel-${i}`} onClick={() => setOpen(isOpen ? -1 : i)} className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-sm font-semibold">
-                  {q}<ChevronDown size={18} className={`shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                </button>
-              </h3>
-              <div id={`faq-panel-${i}`} role="region" className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                <div className="overflow-hidden"><p className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">{a}</p></div>
-              </div>
-            </Panel>
-          )
+          return <Panel key={q} className="p-0!"><h3><button type="button" aria-expanded={isOpen} aria-controls={`faq-panel-${i}`} onClick={() => setOpen(isOpen ? -1 : i)} className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left text-sm font-semibold">{q}<ChevronDown size={18} className={`shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} /></button></h3><div id={`faq-panel-${i}`} role="region" className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}><div className="overflow-hidden"><p className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">{a}</p></div></div></Panel>
         })}
       </div>
     </Section>
@@ -303,17 +192,5 @@ export function Faq() {
 }
 
 export function FinalCta({ cta }) {
-  return (
-    <Section>
-      <Reveal>
-        <div className="rounded-3xl bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose px-6 py-14 text-center text-white sm:px-12 sm:py-20">
-          <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">{FINAL.title}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-base text-white/80">{FINAL.text}</p>
-          <motion.a href={cta.href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-violet">
-            {FINAL.cta}<ArrowRight size={16} />
-          </motion.a>
-        </div>
-      </Reveal>
-    </Section>
-  )
+  return <Section><Reveal><div className="rounded-3xl bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose px-6 py-14 text-center text-white sm:px-12 sm:py-20"><h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight sm:text-5xl">{FINAL.title}</h2><p className="mx-auto mt-4 max-w-xl text-base text-white/80">{FINAL.text}</p><motion.a href={cta.href} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-brand-violet">{FINAL.cta}<ArrowRight size={16} /></motion.a></div></Reveal></Section>
 }
