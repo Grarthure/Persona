@@ -173,20 +173,22 @@ export function resolveCover(item) {
 }
 
 const preloaded = new Set()
+/** priorityIndex loads immediately (the visible slide); the rest wait for idle time,
+ * so several cards appearing at once don't all fight for bandwidth together. */
+export function preloadCovers(items, priorityIndex = -1) {
+  const schedule = typeof requestIdleCallback === "function" ? requestIdleCallback : (fn) => setTimeout(fn, 150)
 
-/** Preloads slide images once. */
-export function preloadCovers(items) {
-  items.forEach((item) => {
+  const load = (item) =>
     resolveCover(item).then((url) => {
-      if (!url || preloaded.has(url)) return
-
-      preloaded.add(url)
-
+      if (!url) return
       const img = new Image()
       img.referrerPolicy = "no-referrer"
-      img.decoding = "async"
       img.src = url
     })
+
+  items.forEach((item, i) => {
+    if (i === priorityIndex) load(item)
+    else schedule(() => load(item))
   })
 }
 

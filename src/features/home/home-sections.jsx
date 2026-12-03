@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react"
+import { useLenis } from "@studio-freight/react-lenis"
+import { AnimatePresence, motion, useScroll, useMotionValueEvent, useMotionValue, useSpring, useTransform } from "motion/react"
 import { ArrowRight, ChevronDown, Clapperboard, Mountain, Music, X } from "lucide-react"
 import { glowBackground } from "@/features/profile/profile-lib"
 import { Panel, gradientText } from "@/features/profile/profile-ui"
@@ -10,10 +11,47 @@ import { InterestCard } from "./home-cards"
 import { bannerGradient, useInView, usePrefersReducedMotion } from "./home-lib"
 import { CONTAINER, CtaLink, Marquee, Reveal, Section, SectionHeading } from "./home-ui"
 
+
 const TINT = "bg-brand-violet/3 dark:bg-white/2"
 const EASE = [0.22, 1, 0.36, 1]
 
 /* Hero section */
+
+
+
+function useScrollProgress(ref) {
+  const progress = useMotionValue(0)
+  const rectRef = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      rectRef.current = {
+        start: r.top + window.scrollY - window.innerHeight,
+        end: r.bottom + window.scrollY,
+      }
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    window.addEventListener("resize", measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener("resize", measure)
+    }
+  }, [ref])
+
+  useLenis(({ scroll }) => {
+    const r = rectRef.current
+    if (!r) return
+    const span = r.end - r.start || 1
+    progress.set(Math.min(1, Math.max(0, (scroll - r.start) / span)))
+  })
+
+  return progress
+}
 
 function PersonaPreview({ persona }) {
   return (
@@ -163,9 +201,8 @@ export function Hero({ cta }) {
                 aria-selected={i === index}
                 aria-label={`Show ${p.name}`}
                 onClick={() => setIndex(i)}
-                className={`h-2 cursor-pointer rounded-full transition-[width,background-color] ${
-                  i === index ? "w-6 bg-brand-violet" : "w-2 bg-brand-violet/30 hover:bg-brand-violet/50"
-                }`}
+                className={`h-2 cursor-pointer rounded-full transition-[width,background-color] ${i === index ? "w-6 bg-brand-violet" : "w-2 bg-brand-violet/30 hover:bg-brand-violet/50"
+                  }`}
               />
             ))}
           </div>
@@ -226,6 +263,11 @@ function CardSlot({ dir, spread, rise, delay, children }) {
 export function InterestCards({ picks, onToggle }) {
   const cols = useColumns()
   const total = INTEREST_CARDS.length
+  const gridRef = useRef(null)
+  const [flip, setFlip] = useState(false)
+
+  const scrollYProgress = useScrollProgress(gridRef)
+  useMotionValueEvent(scrollYProgress, "change", (v) => setFlip(v > 0.5))
 
   return (
     <Section id="interests" className="pt-4!">
@@ -289,11 +331,10 @@ export function Express() {
                 }}
                 transition={{ layout: { type: "spring", stiffness: 380, damping: 34 } }}
                 style={{ borderRadius: 22 }}
-                className={`cursor-pointer border text-left font-medium ${
-                  isOpen
+                className={`cursor-pointer border text-left font-medium ${isOpen
                     ? "max-w-xs border-transparent bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue px-5 py-3 text-base text-white"
                     : `${CHIP_SIZES[i % CHIP_SIZES.length]} border-brand-violet/25 bg-white hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5`
-                }`}
+                  }`}
               >
                 <motion.span layout="position" className="flex items-center gap-2">
                   <Icon size={isOpen ? 16 : 15} className={isOpen ? "" : "text-brand-violet dark:text-brand-textc"} />
@@ -338,9 +379,8 @@ function PersonCard({ person, picks }) {
           <p className="truncate text-xs text-muted-foreground">@{person.handle}</p>
         </div>
         <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-            shared ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white" : "bg-brand-violet/10 text-muted-foreground"
-          }`}
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${shared ? "bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue text-white" : "bg-brand-violet/10 text-muted-foreground"
+            }`}
         >
           {shared} in common
         </span>
@@ -349,11 +389,10 @@ function PersonCard({ person, picks }) {
         {person.picks.map((tag) => (
           <span
             key={tag}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-              picks.includes(tag)
+            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${picks.includes(tag)
                 ? "bg-brand-violet/15 text-brand-violet ring-1 ring-brand-violet/40 dark:text-brand-textc"
                 : "bg-black/5 text-muted-foreground dark:bg-white/5"
-            }`}
+              }`}
           >
             {tag}
           </span>

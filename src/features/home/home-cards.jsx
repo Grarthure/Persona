@@ -1,8 +1,7 @@
-
 "use client"
 
-import { memo, useCallback, useEffect, useState } from "react"
-import { AnimatePresence, motion, useMotionTemplate, useSpring } from "motion/react"
+import { memo, useCallback, useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useSpring } from "motion/react"
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react"
 import { preloadCovers, useCover, useInView, usePrefersReducedMotion } from "./home-lib"
 
@@ -89,10 +88,10 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const [ref, visible] = useInView({ once: false })
   const reduced = usePrefersReducedMotion()
 
-  // Mouse position controls the highlight and 3D tilt.
+  // Mouse position controls the glow offset and 3D tilt. Transform-only, so no repaint.
   const spring = { stiffness: 150, damping: 18 }
-  const mx = useSpring(50, spring)
-  const my = useSpring(0, spring)
+  const gx = useSpring(0, spring)
+  const gy = useSpring(0, spring)
   const rx = useSpring(0, spring)
   const ry = useSpring(0, spring)
 
@@ -100,8 +99,8 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const playing = visible && !hover && !reduced
 
   useEffect(() => {
-    if (visible) preloadCovers(items)
-  }, [visible, items])
+    if (visible) preloadCovers(items, active)
+  }, [visible, items, active])
 
   const paginate = useCallback((d) => setSlide(([i]) => [(i + d + n) % n, d]), [n])
   const goTo = (i) => setSlide(([cur]) => [i, i >= cur ? 1 : -1])
@@ -109,29 +108,37 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const current = items[active]
   const picked = picks.includes(current.label)
 
-  // Layered card background with a cursor-following highlight.
-  const background = useMotionTemplate`
-    radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%) padding-box,
-    linear-gradient(var(--card), var(--card)) padding-box,
-    radial-gradient(260px circle at ${mx}% ${my}%, color-mix(in srgb, var(--accent) 90%, white), transparent 65%) border-box,
-    linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)) border-box`
+  const rectRef = useRef(null)
+  const frameRef = useRef(0)
 
+  const onPointerEnter = (e) => {
+    rectRef.current = e.currentTarget.getBoundingClientRect() // measured once per hover session
+  }
   const onPointerMove = (e) => {
     if (e.pointerType !== "mouse" || reduced) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - r.left) / r.width
-    const py = (e.clientY - r.top) / r.height
-    mx.set(px * 100)
-    my.set(py * 100)
-    ry.set((px - 0.5) * 7)
-    rx.set(-(py - 0.5) * 7)
+    const clientX = e.clientX
+    const clientY = e.clientY
+    cancelAnimationFrame(frameRef.current)
+    frameRef.current = requestAnimationFrame(() => {
+      const r = rectRef.current
+      if (!r) return
+      const px = (clientX - r.left) / r.width
+      const py = (clientY - r.top) / r.height
+      gx.set((px - 0.5) * r.width)
+      gy.set((py - 0.5) * r.height)
+      ry.set((px - 0.5) * 7)
+      rx.set(-(py - 0.5) * 7)
+    })
   }
   const onPointerLeave = () => {
-    mx.set(50)
-    my.set(0)
+    cancelAnimationFrame(frameRef.current)
+    gx.set(0)
+    gy.set(0)
     rx.set(0)
     ry.set(0)
   }
+
+  useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
 
   return (
     <div className="group/card relative h-full">
@@ -145,156 +152,166 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
       <motion.article
         whileHover={{ y: -4 }}
         transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        onPointerEnter={onPointerEnter}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
-        style={{ background, rotateX: rx, rotateY: ry, transformPerspective: 900, "--accent": current.to }}
-        className="relative flex h-full flex-col rounded-3xl border border-transparent p-2 [--card:#ffffff] dark:[--card:#0a0828]"
+        style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
+        className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-brand-violet/15 bg-white dark:border-white/10 dark:bg-[#0a0828]"
       >
-        <div
-          ref={ref}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={card.label}
-          onMouseEnter={() => setHover(true)}
-          onMouseLeave={() => setHover(false)}
-          className="group relative aspect-16/11 overflow-hidden rounded-2xl"
-        >
-          <AnimatePresence initial={false} custom={dir}>
-            <motion.div
-              key={active}
-              custom={dir}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.5, ease: EASE }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.25}
-              onDragEnd={(_, info) => Math.abs(info.offset.x) > 50 && paginate(info.offset.x < 0 ? 1 : -1)}
-              className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
-            >
-              <Slide item={current} />
-            </motion.div>
-          </AnimatePresence>
+        {/* Cursor-following glow: transform only, never repaints. */}
+        <motion.div
+          aria-hidden
+          style={{ x: gx, y: gy, backgroundColor: current.to }}
+          className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-3xl transition-opacity duration-300 group-hover/card:opacity-25"
+        />
 
-          {/* Hover highlight sweep. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 z-5 w-2/5 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-none group-hover:translate-x-[350%] group-hover:opacity-100 group-hover:transition-[transform,opacity] group-hover:duration-700 group-hover:ease-out"
-          />
-
-          {/* Slide progress indicators. */}
-          <div className="absolute inset-x-3 top-2.5 z-10 flex gap-1.5">
-            {items.map((item, i) => (
-              <button
-                key={item.label}
-                type="button"
-                aria-label={`Show ${item.title}`}
-                aria-current={i === active}
-                onClick={() => goTo(i)}
-                className="h-3 flex-1 cursor-pointer py-1"
-              >
-                <span className="block h-1 overflow-hidden rounded-full bg-white/35">
-                  {i < active && <span className="block h-full w-full rounded-full bg-white" />}
-                  {i === active && (
-                    <span
-                      key={active}
-                      onAnimationEnd={() => paginate(1)}
-                      style={{ animationDuration: `${duration}ms`, animationPlayState: playing ? "running" : "paused" }}
-                      className="block h-full w-full origin-left animate-[persona-fill_linear_forwards] rounded-full bg-white motion-reduce:animate-none"
-                    />
-                  )}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <span className="pointer-events-none absolute left-3.5 top-8 z-10 text-[11px] font-medium tabular-nums text-white/85">
-            {pad(active + 1)} / {pad(n)}
-          </span>
-
-          {/* Favorite button with a scale animation and expanding ring. */}
-          <button
-            type="button"
-            aria-pressed={picked}
-            aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`}
-            onClick={() => onToggle(current.label)}
-            className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${
-              picked ? "bg-brand-rose" : "bg-black/45 backdrop-blur-sm hover:bg-black/65"
-            }`}
+        <div className="relative z-10 flex h-full flex-col p-2">
+          <div
+            ref={ref}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={card.label}
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+            className="group relative aspect-16/11 overflow-hidden rounded-2xl"
           >
-            <AnimatePresence>
-              {picked && (
-                <motion.span
-                  key="ring"
-                  aria-hidden
-                  initial={{ scale: 0.7, opacity: 0.9 }}
-                  animate={{ scale: 2.1, opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.6, ease: "easeOut" }}
-                  className="pointer-events-none absolute inset-0 rounded-full border-2 border-brand-rose"
-                />
-              )}
+            <AnimatePresence initial={false} custom={dir}>
+              <motion.div
+                key={active}
+                custom={dir}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.5, ease: EASE }}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.25}
+                onDragEnd={(_, info) => Math.abs(info.offset.x) > 50 && paginate(info.offset.x < 0 ? 1 : -1)}
+                className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
+              >
+                <Slide item={current} />
+              </motion.div>
             </AnimatePresence>
-            <motion.span
-              animate={{ scale: picked ? [1, 1.4, 1] : 1 }}
-              whileTap={{ scale: 0.8 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="flex"
-            >
-              <Heart size={16} className={picked ? "fill-current" : ""} />
-            </motion.span>
-          </button>
 
-          <button type="button" aria-label="Previous" onClick={() => paginate(-1)} className={`${ctrl} absolute left-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
-            <ChevronLeft size={16} />
-          </button>
-          <button type="button" aria-label="Next" onClick={() => paginate(1)} className={`${ctrl} absolute right-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
-            <ChevronRight size={16} />
-          </button>
-        </div>
-
-        <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-cyan">
+            {/* Hover highlight sweep. */}
             <span
-              className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
-              style={{ backgroundColor: current.to, boxShadow: `0 0 10px 2px ${current.to}` }}
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 z-5 w-2/5 -translate-x-full -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent opacity-0 transition-none group-hover:translate-x-[350%] group-hover:opacity-100 group-hover:transition-[transform,opacity] group-hover:duration-700 group-hover:ease-out"
             />
-            {card.label}
-          </p>
-          <h3 className="mt-1.5 text-base font-semibold leading-snug">{card.question}</h3>
-          {card.text && <p className="mt-1 text-sm text-muted-foreground">{card.text}</p>}
 
-          {/* The active chip uses a sliding gradient. */}
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {items.map((item, i) => {
-              const isActive = i === active
-              return (
+            {/* Slide progress indicators. */}
+            <div className="absolute inset-x-3 top-2.5 z-10 flex gap-1.5">
+              {items.map((item, i) => (
                 <button
                   key={item.label}
                   type="button"
+                  aria-label={`Show ${item.title}`}
+                  aria-current={i === active}
                   onClick={() => goTo(i)}
-                  className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                    isActive
-                      ? "border-transparent text-white"
-                      : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"
-                  }`}
+                  className="h-3 flex-1 cursor-pointer py-1"
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId={`pill-${card.id}`}
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute -inset-px rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1">
-                    {picks.includes(item.label) && <Heart size={10} className="fill-current" />}
-                    {item.title}
+                  <span className="block h-1 overflow-hidden rounded-full bg-white/35">
+                    {i < active && <span className="block h-full w-full rounded-full bg-white" />}
+                    {i === active && (
+                      <span
+                        key={active}
+                        onAnimationEnd={() => paginate(1)}
+                        style={{ animationDuration: `${duration}ms`, animationPlayState: playing ? "running" : "paused" }}
+                        className="block h-full w-full origin-left animate-[persona-fill_linear_forwards] rounded-full bg-white motion-reduce:animate-none"
+                      />
+                    )}
                   </span>
                 </button>
-              )
-            })}
+              ))}
+            </div>
+
+            <span className="pointer-events-none absolute left-3.5 top-8 z-10 text-[11px] font-medium tabular-nums text-white/85">
+              {pad(active + 1)} / {pad(n)}
+            </span>
+
+            {/* Favorite button with a scale animation and expanding ring. */}
+            <button
+              type="button"
+              aria-pressed={picked}
+              aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`}
+              onClick={() => onToggle(current.label)}
+              className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${
+                picked ? "bg-brand-rose" : "bg-black/45 backdrop-blur-sm hover:bg-black/65"
+              }`}
+            >
+              <AnimatePresence>
+                {picked && (
+                  <motion.span
+                    key="ring"
+                    aria-hidden
+                    initial={{ scale: 0.7, opacity: 0.9 }}
+                    animate={{ scale: 2.1, opacity: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-brand-rose"
+                  />
+                )}
+              </AnimatePresence>
+              <motion.span
+                animate={{ scale: picked ? [1, 1.4, 1] : 1 }}
+                whileTap={{ scale: 0.8 }}
+                transition={{ duration: 0.4, ease: EASE }}
+                className="flex"
+              >
+                <Heart size={16} className={picked ? "fill-current" : ""} />
+              </motion.span>
+            </button>
+
+            <button type="button" aria-label="Previous" onClick={() => paginate(-1)} className={`${ctrl} absolute left-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
+              <ChevronLeft size={16} />
+            </button>
+            <button type="button" aria-label="Next" onClick={() => paginate(1)} className={`${ctrl} absolute right-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-cyan">
+              <span
+                className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
+                style={{ backgroundColor: current.to, boxShadow: `0 0 10px 2px ${current.to}` }}
+              />
+              {card.label}
+            </p>
+            <h3 className="mt-1.5 text-base font-semibold leading-snug">{card.question}</h3>
+            {card.text && <p className="mt-1 text-sm text-muted-foreground">{card.text}</p>}
+
+            {/* The active chip uses a sliding gradient. */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {items.map((item, i) => {
+                const isActive = i === active
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => goTo(i)}
+                    className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      isActive
+                        ? "border-transparent text-white"
+                        : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId={`pill-${card.id}`}
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute -inset-px rounded-full bg-linear-to-r from-brand-rose via-brand-violet to-brand-blue"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1">
+                      {picks.includes(item.label) && <Heart size={10} className="fill-current" />}
+                      {item.title}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
       </motion.article>
