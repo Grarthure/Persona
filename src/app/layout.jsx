@@ -83,6 +83,10 @@ export const metadata = {
     address: false,
     telephone: false,
   },
+
+  verification: {
+    google: 'gygTLvMkM34E-yqwGSuWre_7JsVP4-QjLgAi8NM2QjU',
+  },
 };
 
 export default function RootLayout({ children }) {
