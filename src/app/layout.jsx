@@ -33,9 +33,9 @@ export const metadata = {
     template: '%s — Persona',
   },
   description: 'Everything that makes you, you.',
-  authors: [{ name: 'Aletheia', url: siteUrl }],
-  creator: 'Aletheia',
-  publisher: 'Aletheia',
+  authors: [{ name: 'Asliddin Eshquvvatov', url: siteUrl }],
+  creator: 'Asliddin Eshquvvatov',
+  publisher: 'Asliddin Eshquvvatov',
   alternates: {
     canonical: '/',
   },
