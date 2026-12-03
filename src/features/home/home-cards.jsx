@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useSpring } from "motion/react"
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react"
 import { preloadCovers, useCover, useInView, usePrefersReducedMotion } from "./home-lib"
-
+import Image from "next/image"
 const EASE = [0.22, 1, 0.36, 1]
 
 // Direction: 1 enters from the right; -1 enters from the left.
@@ -38,13 +38,14 @@ function Slide({ item }) {
           animate={{ scale: 1 }}
           transition={{ duration: 1.6, ease: EASE }}
         >
-          <img
+          <Image
             src={src}
             alt={item.title}
+            fill
+            sizes="(max-width: 640px) 100vw, 424px"
             draggable={false}
-            referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="h-full w-full object-cover"
+            className="object-cover"
           />
         </motion.div>
       )}
@@ -141,7 +142,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
 
   return (
-    <div className="group/card relative h-full">
+    <div className="group/card cursor-pointer relative h-full">
       {/* Glow beneath the card. */}
       <div
         aria-hidden
@@ -236,9 +237,8 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
               aria-pressed={picked}
               aria-label={picked ? `Remove ${current.title}` : `Add ${current.title}`}
               onClick={() => onToggle(current.label)}
-              className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${
-                picked ? "bg-brand-rose" : "bg-black/45 backdrop-blur-sm hover:bg-black/65"
-              }`}
+              className={`absolute right-2.5 top-7 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors ${picked ? "bg-brand-rose" : "bg-black/45 backdrop-blur-sm hover:bg-black/65"
+                }`}
             >
               <AnimatePresence>
                 {picked && (
@@ -291,11 +291,10 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
                     key={item.label}
                     type="button"
                     onClick={() => goTo(i)}
-                    className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                      isActive
+                    className={`relative inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${isActive
                         ? "border-transparent text-white"
                         : "border-brand-violet/25 bg-brand-violet/5 hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5"
-                    }`}
+                      }`}
                   >
                     {isActive && (
                       <motion.span
