@@ -49,7 +49,7 @@ export default function Notification() {
     { name: "Casey W.", msg: "commented on profile", time: "1h", unread: true, initials: "CW", color: "from-[#ec4899] to-[#f43f5e]" },
     { name: "Riley M.", msg: "started following", time: "3h", unread: false, initials: "RM", color: "from-[#0ea5e9] to-[#6366f1]" },
   ];
- 
+
   if (!mounted) return null;
 
 
@@ -57,7 +57,15 @@ export default function Notification() {
     <div>
       <Popover>
         <PopoverTrigger asChild>
-          <button className="relative cursor-pointer p-2 top-2 text-brand-indigo hover:text-brand-textc duration-400 transition-colors outline-none">
+          <button
+            aria-label="Open notifications"
+            className="relative cursor-pointer p-2 top-2 text-brand-indigo hover:text-brand-textc duration-400 transition-colors outline-none"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            data-state="closed"
+            data-slot="popover-trigger"
+          >
             <BellIcon size={22} />
             <span className="absolute top-2 right-2.5 h-1.5 w-1.5 rounded-full bg-brand-textc" />
           </button>
@@ -66,7 +74,7 @@ export default function Notification() {
           align="end"
           sideOffset={20}
           className="max-sm:-mr-16 w-80 max-sm:h-96 py-5 px-2 backdrop-blur-md border-b-2 border-border/40 bg-brand-indigo/20 dark:bg-brand-indigo/10 rounded-xl animate-in fade-in zoom-in-95 duration-200 shadow-[0_15px_30px_-10px_rgba(58,12,163,0.5),0_10px_10px_-15px_rgba(0,0,0,0.6)]"
-          
+
         >
           <div className="flex justify-between items-center px-4 mb-2">
             <h3 className="text-[11px] font-black uppercase tracking-[0.2em] opacity-60 text-brand-textc">Notifications</h3>
@@ -78,7 +86,7 @@ export default function Notification() {
           <div
             ref={scrollRef}
             onWheel={handleInnerWheel}
-            className="max-h-[350px] overflow-y-auto scrollbar-hide overscroll-contain"
+            className="max-h-87.5 overflow-y-auto scrollbar-hide overscroll-contain"
             data-lenis-prevent
           >
             {notifications.map((item, i) => (
