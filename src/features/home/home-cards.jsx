@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useCallback, useEffect, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, motion, useSpring } from "motion/react"
 import { ChevronLeft, ChevronRight, Heart } from "lucide-react"
 import { useCover, useInView, usePrefersReducedMotion } from "./home-lib"
 
@@ -16,6 +16,8 @@ const textChild = {
   hidden: { opacity: 0, y: 8 },
   show: { opacity: 1, y: 0, transition: { duration: 0.25, ease: EASE } },
 }
+const tiltSpring = { stiffness: 180, damping: 24, mass: 0.45 }
+const glowSpring = { stiffness: 220, damping: 28, mass: 0.35 }
 
 function Slide({ item }) {
   const src = useCover(item)
@@ -67,31 +69,66 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const duration = 4200 + index * 350
   const playing = visible && !hover && !reduced
 
+  // Motion values update transforms on the compositor; they do not trigger React renders
+  // or rebuild the card's gradient on every pointer event.
+  const rotateX = useSpring(0, tiltSpring)
+  const rotateY = useSpring(0, tiltSpring)
+  const glowX = useSpring(-160, glowSpring)
+  const glowY = useSpring(-160, glowSpring)
+
   const paginate = useCallback((d) => setSlide(([i]) => [(i + d + n) % n, d]), [n])
   const goTo = (i) => setSlide(([cur]) => [i, i >= cur ? 1 : -1])
   const current = items[active]
   const picked = picks.includes(current.label)
 
-  // Keep the premium accent, but make it static: cursor-tracking gradients and 3D
-  // springs repaint/recalculate styles on every pointer event and were the main cost.
-  const cardStyle = {
-    "--card-accent": current.to,
-    backgroundImage: `radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, ${current.to} 18%, transparent), transparent 70%), linear-gradient(var(--card), var(--card))`,
+  const onPointerMove = (event) => {
+    if (event.pointerType !== "mouse" || reduced) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const px = event.clientX - bounds.left
+    const py = event.clientY - bounds.top
+    rotateY.set(((px / bounds.width) - 0.5) * 5)
+    rotateX.set(-((py / bounds.height) - 0.5) * 5)
+    glowX.set(px - 140)
+    glowY.set(py - 140)
+  }
+
+  const resetPointer = () => {
+    setHover(false)
+    rotateX.set(0)
+    rotateY.set(0)
+    glowX.set(-160)
+    glowY.set(-160)
   }
 
   return (
-    <article
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={cardStyle}
-      className="group relative flex h-full flex-col rounded-3xl border border-brand-violet/20 bg-white p-2 shadow-[0_12px_35px_-28px_var(--card-accent)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 hover:border-brand-violet/35 hover:shadow-[0_18px_42px_-26px_var(--card-accent)] dark:border-white/10 dark:bg-[#0a0828] dark:hover:border-white/20 [--card:#ffffff] dark:[--card:#0a0828]"
+    <motion.article
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHover(true)
+      }}
+      onPointerMove={onPointerMove}
+      onPointerLeave={resetPointer}
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+      style={{ rotateX: reduced ? 0 : rotateX, rotateY: reduced ? 0 : rotateY, transformPerspective: 1000, "--card-accent": current.to }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-brand-violet/20 bg-white p-2 shadow-[0_12px_35px_-28px_var(--card-accent)] transition-[border-color,box-shadow] duration-200 hover:border-brand-violet/35 hover:shadow-[0_18px_42px_-26px_var(--card-accent)] dark:border-white/10 dark:bg-[#0a0828] dark:hover:border-white/20"
     >
+      {/* A single pre-painted radial highlight moves via transform, not a per-frame gradient update. */}
+      {!reduced && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 z-10 h-70 w-70 rounded-full opacity-70"
+          style={{ x: glowX, y: glowY, background: `radial-gradient(circle, color-mix(in srgb, ${current.to} 30%, transparent) 0%, transparent 70%)` }}
+        />
+      )}
+
       <div
         ref={ref}
         role="region"
         aria-roledescription="carousel"
         aria-label={card.label}
-        className="relative aspect-16/11 overflow-hidden rounded-2xl"
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        className="group relative aspect-16/11 overflow-hidden rounded-2xl"
       >
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
@@ -142,7 +179,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
         <button type="button" aria-label="Next" onClick={() => paginate(1)} className={`${ctrl} absolute right-2.5 top-1/2 z-10 hidden -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 sm:flex`}><ChevronRight size={16} /></button>
       </div>
 
-      <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+      <div className="relative z-10 flex flex-1 flex-col px-3 pb-3 pt-4">
         <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-blue dark:text-brand-cyan">
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: current.to, boxShadow: `0 0 8px ${current.to}` }} />
           {card.label}
@@ -162,6 +199,6 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
           })}
         </div>
       </div>
-    </article>
+    </motion.article>
   )
 })
