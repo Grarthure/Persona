@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://personaz.vercel.app
+
+# Sitemaps
+Sitemap: https://personaz.vercel.app/sitemap.xml
