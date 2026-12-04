@@ -33,7 +33,7 @@ function Slide({ item }) {
       {src && !failed && (
         // Zoom out the cover as the slide appears.
         <motion.div
-          className="h-full w-full"
+          className="relative h-full w-full"
           initial={{ scale: 1.18 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.6, ease: EASE }}

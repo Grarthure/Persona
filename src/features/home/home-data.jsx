@@ -41,8 +41,8 @@ export const INTEREST_COVERS = {
   drawing: "/interests/hobby/drawing.webp",
   gaming: "/interests/hobby/gaming.webp",
   hiking: "/interests/hobby/hiking.webp",
-  mangareading: "/interests/hobby/mangareading.webp",
-  music: "/interests/hobby/music.webp",
+  mread: "/interests/hobby/mread.webp",
+  musics: "/interests/hobby/music.webp",
 
   // Anime and manga
   aot: "/interests/taste/aot.webp",
@@ -377,7 +377,7 @@ export const INTEREST_CARDS = [
         title: "Manga Reading",
         meta: "Reading",
         text: "Getting lost in illustrated stories, one chapter at a time.",
-        image: INTEREST_COVERS.mangareading,
+        image: INTEREST_COVERS.mread,
         from: "hsl(270 40% 20%)",
         to: "hsl(320 55% 50%)",
       },
@@ -386,7 +386,7 @@ export const INTEREST_CARDS = [
         title: "Music",
         meta: "Art",
         text: "Finding a sound for every mood and a feeling for every melody.",
-        image: INTEREST_COVERS.music,
+        image: INTEREST_COVERS.musics,
         from: "hsl(190 45% 20%)",
         to: "hsl(210 70% 52%)",
       },
