@@ -90,7 +90,7 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
   const reduced = usePrefersReducedMotion()
 
   // Mouse position controls the glow offset and 3D tilt. Transform-only, so no repaint.
-  const spring = { stiffness: 150, damping: 18 }
+  const spring = { stiffness: 200, damping: 25, mass: 0.5 }
   const gx = useSpring(0, spring)
   const gy = useSpring(0, spring)
   const rx = useSpring(0, spring)
@@ -146,17 +146,17 @@ export const InterestCard = memo(function InterestCard({ card, index, picks, onT
       {/* Glow beneath the card. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-8 -bottom-3 h-14 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover/card:opacity-60"
+        className="pointer-events-none absolute inset-x-8 -bottom-3 h-14 rounded-full opacity-0 blur-xl transition-opacity duration-300 group-hover/card:opacity-30"
         style={{ backgroundColor: current.to }}
       />
 
       <motion.article
-        whileHover={{ y: -4 }}
-        transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        whileHover={{ y: -2 }}
+        transition={{ duration: 0.2 }}
         onPointerEnter={onPointerEnter}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
-        style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
+        style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200, willChange: 'transform' }}
         className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-brand-violet/15 bg-white dark:border-white/10 dark:bg-[#0a0828]"
       >
         {/* Cursor-following glow: transform only, never repaints. */}

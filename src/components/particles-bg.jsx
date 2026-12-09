@@ -54,13 +54,13 @@ const ThreeJsScene = () => {
         camera.current = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 2, 3000);
         camera.current.position.z = cameraZ.current;
 
-        renderer.current = new THREE.WebGLRenderer();
-        renderer.current.setPixelRatio(window.devicePixelRatio);
+        renderer.current = new THREE.WebGLRenderer({ powerPreference: 'low-power', antialias: false });
+        renderer.current.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.current.setSize(window.innerWidth, window.innerHeight);
         containerRef.current.appendChild(renderer.current.domElement);
 
         geometry.current = new THREE.BufferGeometry();
-        const particleCount = 2000;
+        const particleCount = 600;
         const positions = [];
         for (let i = 0; i < particleCount; i++) {
             positions.push(Math.random() * 2000 - 1000);

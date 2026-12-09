@@ -1,7 +1,5 @@
 <div align="center">
 
-<br />
-
 # Persona
 
 **What are you passionate about?**
