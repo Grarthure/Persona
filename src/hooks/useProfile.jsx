@@ -9,14 +9,41 @@ export function useProfile(publicId) {
 
   useEffect(() => {
     if (!publicId) return;
-    const q = query(collection(db, "users"), where("publicId", "==", publicId), limit(1));
-
-    return onSnapshot(
-      q,
-      (snap) =>
-        setProfile(snap.empty ? false : { id: snap.docs[0].id, ...snap.docs[0].data() }),
-      setError
-    );
+  
+    // Fetch initial profile
+    const fetchProfile = async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('public_id', publicId)
+        .single();
+  
+      if (data) setProfile(data);
+      else setProfile(false);
+    };
+  
+    fetchProfile();
+  
+    // Realtime subscription
+    const channel = supabase
+      .channel('public:profiles')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'profiles',
+          filter: `public_id=eq.${publicId}`,
+        },
+        (payload) => {
+          setProfile(payload.new);
+        }
+      )
+      .subscribe();
+  
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [publicId]);
 
   return { profile, error, loading: profile === null && !error };
