@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { collection, query, where, limit, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+// import { collection, query, where, limit, onSnapshot } from "firebase/firestore";
+// import { db } from "@/lib/firebase";
+import { supabase } from "@/lib/supabase";
 
 export function useProfile(publicId) {
   const [profile, setProfile] = useState(null); // null = loading, false = not found

@@ -2,11 +2,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { doc, updateDoc, serverTimestamp } from "firebase/firestore"
-import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage"
-import { onAuthStateChanged } from "firebase/auth"
-import { auth, db, storage } from "@/lib/firebase"
-import { uid as makeId } from "./profile-lib"   // ID generator, nomi o'zgardi
+import { supabase } from "@/lib/supabase"
+import { uid as makeId } from "./profile-lib"
 import { Toast } from "./profile-ui"
 import { BlocksCard, InterestsCard, PlaylistsCard, ProfileHero } from "./profile-sections"
 import { useProfile } from "@/hooks/useProfile"
@@ -21,8 +18,16 @@ export default function ProfilePage() {
   const userId = data?.id
   const isOwner = viewerId === userId
 
-  // kim kirgan? (faqat egasi tahrirlay olsin)
-  useEffect(() => onAuthStateChanged(auth, (u) => setViewerId(u?.uid ?? null)), [])
+  // Auth state change listener with proper cleanup
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setViewerId(session?.user?.id ?? null)
+    })
+
+    return () => {
+      subscription?.unsubscribe()
+    }
+  }, [])
 
   const notify = useCallback((msg) => setToast({ id: makeId(), msg }), [])
   useEffect(() => {
@@ -36,13 +41,19 @@ export default function ProfilePage() {
   const interests = data?.interests ?? []
   const blocks = data?.blocks ?? []
 
-  // Firestore'ga yozish uchun bitta umumiy funksiya
+  // Supabase database update helper
   const update = useCallback(
     async (patch) => {
       try {
-        await updateDoc(doc(db, "users", userId), { ...patch, updatedAt: serverTimestamp() })
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({ ...patch, updated_at: new Date().toISOString() })
+          .eq("id", userId)
+
+        if (updateError) throw updateError
         return true
-      } catch {
+      } catch (err) {
+        console.error("Update error:", err)
         notify("Couldn't save. Try again")
         return false
       }
@@ -68,23 +79,36 @@ export default function ProfilePage() {
   // kind = "banner" | "avatar"; src = data URL yoki "" (o'chirish)
   const changeImage = useCallback(
     async (kind, src, colors) => {
-      const field = `${kind}Url` // avatarUrl | bannerUrl
+      const field = kind === "banner" ? "banner_url" : "avatar_url"
       try {
-        const r = ref(storage, `users/${userId}/${kind}`)
-        let patch
+        let publicUrl = ""
         if (src) {
-          await uploadString(r, src, "data_url")
-          patch = { [field]: await getDownloadURL(r) }
-        } else {
-          await deleteObject(r).catch(() => { })
-          patch = { [field]: "" }
+          // Convert base64 data_url to Blob/File for Supabase storage upload
+          const res = await fetch(src)
+          const blob = await res.blob()
+          const filePath = `${userId}/${kind}_${Date.now()}.jpg`
+
+          const { error: uploadError } = await supabase.storage
+            .from("user-content")
+            .upload(filePath, blob, { upsert: true, contentType: "image/jpeg" })
+
+          if (uploadError) throw uploadError
+
+          const { data: publicData } = supabase.storage
+            .from("user-content")
+            .getPublicUrl(filePath)
+
+          publicUrl = publicData.publicUrl
         }
+
+        let patch = { [field]: publicUrl }
         if (kind === "banner") patch.bannerColors = src ? colors || null : null
 
         if (await update(patch)) {
-          notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : "Banner removed")
+          notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : `${kind === "banner" ? "Banner" : "Avatar"} removed`)
         }
-      } catch {
+      } catch (err) {
+        console.error("Image upload failed:", err)
         notify("Image upload failed")
       }
     },
@@ -137,7 +161,7 @@ export default function ProfilePage() {
   if (data === false) return <p className="pt-32 text-center text-white">User not found</p>
 
   // eski komponentlar `avatar` / `banner` kutadi, shuning uchun moslab beramiz
-  const profile = { ...data, avatar: data.avatarUrl, banner: data.bannerUrl }
+  const profile = { ...data, avatar: data.avatar_url, banner: data.banner_url }
 
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground sm:px-6 lg:px-10">

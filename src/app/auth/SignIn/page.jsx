@@ -19,18 +19,33 @@ export default function SignInPage() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (error) {
-        toast.error(error.message);
+      if (authError) {
+        toast.error(authError.message);
+        return;
+      }
+
+      const user = authData.user;
+      if (!user) throw new Error("No user returned");
+
+      // Fetch user's public_id from profiles table
+      const { data: profileData, error: profileError } = await supabase
+        .from("profiles")
+        .select("public_id")
+        .eq("id", user.id)
+        .single();
+
+      if (profileError || !profileData) {
+        toast.error("Profile not found for this user");
         return;
       }
 
       toast.success("Successfully signed in");
-      router.push("/profile");
+      router.push(`/users/${profileData.public_id}/profile`);
     } catch (error) {
       console.error("Sign In Error:", error);
       toast.error("Something went wrong. Please try again");
