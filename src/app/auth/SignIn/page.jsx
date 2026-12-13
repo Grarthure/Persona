@@ -6,6 +6,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { generatePublicId } from "@/lib/publicId";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -33,15 +34,32 @@ export default function SignInPage() {
       if (!user) throw new Error("No user returned");
 
       // Fetch user's public_id from profiles table
-      const { data: profileData, error: profileError } = await supabase
+      let { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("public_id")
         .eq("id", user.id)
         .single();
 
       if (profileError || !profileData) {
-        toast.error("Profile not found for this user");
-        return;
+        // Auto-create profile if missing
+        const publicId = generatePublicId();
+        const { data: newProfile, error: createError } = await supabase
+          .from("profiles")
+          .upsert({
+            id: user.id,
+            public_id: publicId,
+            email: user.email,
+            name: user.user_metadata?.display_name || user.email.split("@")[0],
+            username: user.user_metadata?.display_name || user.email.split("@")[0],
+          })
+          .select("public_id")
+          .single();
+
+        if (createError || !newProfile) {
+          toast.error("Failed to initialize profile for this user");
+          return;
+        }
+        profileData = newProfile;
       }
 
       toast.success("Successfully signed in");

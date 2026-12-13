@@ -6,6 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { generatePublicId } from "@/lib/publicId";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -46,6 +47,35 @@ export default function SignUpPage() {
       });
 
       if (authError) throw authError;
+
+      const user = authData?.user;
+      if (user) {
+        // Check or create profile with public_id
+        const { data: existingProfile } = await supabase
+          .from("profiles")
+          .select("public_id")
+          .eq("id", user.id)
+          .single();
+
+        let publicId = existingProfile?.public_id;
+
+        if (!publicId) {
+          publicId = generatePublicId();
+          await supabase.from("profiles").upsert({
+            id: user.id,
+            public_id: publicId,
+            name: nickname || email.split("@")[0],
+            username: nickname || email.split("@")[0],
+            email: email,
+          });
+        }
+
+        if (authData.session) {
+          toast.success("Account successfully created!");
+          router.push(`/users/${publicId}/profile`);
+          return;
+        }
+      }
 
       toast.success("Account successfully created! Please check your email to confirm.", { position: "top-center", duration: 4000 });
       router.push("/auth/SignIn");
