@@ -8,6 +8,7 @@ import { Toast } from "./profile-ui"
 import { BlocksCard, InterestsCard, PlaylistsCard, ProfileHero } from "./profile-sections"
 import { useProfile } from "@/hooks/useProfile"
 import { useParams } from "next/navigation"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function ProfilePage() {
   const { uid: publicId } = useParams()
@@ -156,7 +157,59 @@ export default function ProfilePage() {
   }
 
   /* ----- Hamma hooklardan KEYIN return ----- */
-  if (loading) return <p className="pt-32 text-center text-white">Loading...</p>
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground sm:px-6 lg:px-10">
+        <div className="mx-auto w-full max-w-375 space-y-6">
+          {/* Hero Banner & Avatar Skeleton matching ProfileHero exact dimensions */}
+          <div className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828] shadow-xl">
+            <Skeleton className="aspect-5/2 max-h-85 w-full rounded-none sm:aspect-4/1 bg-muted/40" />
+            <div className="px-5 pb-7 sm:px-10">
+              <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
+                <div className="-mt-14 shrink-0 sm:-mt-24">
+                  <Skeleton className="h-28 w-28 rounded-full border-4 border-white dark:border-[#0a0828] sm:h-40 sm:w-40" />
+                </div>
+                <div className="min-w-0 flex-1 sm:pt-5 space-y-3">
+                  <Skeleton className="h-8 w-56 rounded-lg" />
+                  <Skeleton className="h-4 w-36 rounded-md" />
+                  <Skeleton className="h-14 w-full rounded-xl mt-4" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Playlists Skeleton */}
+          <div className="rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828] p-6 shadow-xl space-y-4">
+            <Skeleton className="h-6 w-36 rounded-md" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Skeleton className="h-36 rounded-xl" />
+              <Skeleton className="h-36 rounded-xl" />
+              <Skeleton className="h-36 rounded-xl" />
+            </div>
+          </div>
+
+          {/* Interests & Blocks Grid Skeleton */}
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828] p-6 shadow-xl space-y-4">
+              <Skeleton className="h-6 w-28 rounded-md" />
+              <div className="flex flex-wrap gap-2">
+                <Skeleton className="h-9 w-20 rounded-full" />
+                <Skeleton className="h-9 w-24 rounded-full" />
+                <Skeleton className="h-9 w-16 rounded-full" />
+                <Skeleton className="h-9 w-28 rounded-full" />
+                <Skeleton className="h-9 w-22 rounded-full" />
+              </div>
+            </div>
+            <div className="lg:col-span-2 rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828] p-6 shadow-xl space-y-4">
+              <Skeleton className="h-6 w-36 rounded-md" />
+              <Skeleton className="h-44 w-full rounded-xl" />
+              <Skeleton className="h-44 w-full rounded-xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (error) return <p className="pt-32 text-center text-white">Error: {error.message}</p>
   if (data === false) return <p className="pt-32 text-center text-white">User not found</p>
 
