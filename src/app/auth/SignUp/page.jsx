@@ -23,6 +23,22 @@ export default function SignUpPage() {
     { id: "num", label: "One number (0-9)", test: (p) => /\d/.test(p) },
   ];
 
+  const handleSocialSignIn = async (provider) => {
+    const resolvedProvider = provider === 'telegram' ? 'custom:telegram' : provider
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: resolvedProvider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error("OAuth error:", error);
+      toast.error(error.message || `Failed to sign in with ${provider}`);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -133,7 +149,7 @@ export default function SignUpPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 mb-8">
-              <button type="button" className={`${socialBtn}`}>
+              <button type="button" onClick={() => handleSocialSignIn("google")} className={`${socialBtn}`}>
                 <div className="absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-20 bg-[#4285F4] cursor-pointer" />
                 <svg className="cursor-pointer relative z-10 w-5 h-5" viewBox="0 0 24 24">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -142,16 +158,16 @@ export default function SignUpPage() {
                   <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                 </svg>
               </button>
-              <button type="button" className={`${socialBtn}`}>
-                <div className="absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-20 bg-[#4285F4] cursor-pointer" />
+              <button type="button" onClick={() => handleSocialSignIn("github")} className={`${socialBtn}`}>
+                <div className="absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-20 bg-[#24292e] cursor-pointer" />
                 <svg className="cursor-pointer relative z-10 w-5 h-5 text-foreground" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M11.4 24H0V12.6h11.4V24zM24 24H12.6V12.6H24V24zM11.4 11.4H0V0h11.4v11.4zM24 11.4H12.6V0H24v11.4z" />
                 </svg>
               </button>
-              <button type="button" className={`${socialBtn}`}>
-                <div className="absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-20 bg-[#4285F4] cursor-pointer" />
-                <svg className="cursor-pointer relative z-10 w-5 h-5 text-foreground" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.05 20.28c-.98.95-2.05 1.78-3.22 1.76-1.14-.02-1.54-.73-2.86-.73-1.35 0-1.78.71-2.86.75-1.14.04-2.31-.91-3.3-1.9C2.8 18.15 1.5 14.9 1.5 12.06c0-4.66 3.16-7.11 6.2-7.11 1.58 0 2.92.93 3.86.93.9 0 2.37-.93 4.14-.93 2.14 0 4.14 1.14 5.2 2.72-4.13 1.94-3.46 7.42.45 8.94-.85 2.22-2.3 4.67-4.3 6.67zM12.03 5.07c.32-2.34 2.1-4.18 4.1-4.07.25 2.13-1.8 4.22-4.1 4.07z" />
+              <button type="button" onClick={() => handleSocialSignIn("telegram")} className={`${socialBtn}`}>
+                <div className="absolute inset-0 rounded-xl opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-20 bg-[#2AABEE] cursor-pointer" />
+                <svg className="cursor-pointer relative z-10 w-5 h-5 text-[#2AABEE]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.03-1.99 1.27-5.63 3.72-.53.36-1.01.54-1.44.53-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.36-1.77 4.85-1.78.11 0 .35.03.5.15.13.11.17.28.19.4-.02.13-.01.38-.03.53z" />
                 </svg>
               </button>
             </div>
