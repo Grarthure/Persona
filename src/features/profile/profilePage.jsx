@@ -1,4 +1,3 @@
-// ProfilePage.jsx
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
@@ -13,6 +12,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 export default function ProfilePage() {
   const { uid: publicId } = useParams()
   const { profile: data, error, loading } = useProfile(publicId)
+
+  // Local state override for immediate optimistic UI update when changing avatar/banner
+  const [localAvatar, setLocalAvatar] = useState(null)
+  const [localBanner, setLocalBanner] = useState(null)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [uploadingBanner, setUploadingBanner] = useState(false)
+
   const [toast, setToast] = useState(null)
   const [viewerId, setViewerId] = useState(null)
 
@@ -22,7 +28,7 @@ export default function ProfilePage() {
   // Auth state change listener with proper cleanup
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setViewerId(session?.user?.id ?? null) 
+      setViewerId(session?.user?.id ?? null)
     })
 
     return () => {
@@ -88,13 +94,22 @@ export default function ProfilePage() {
     async (kind, src, colors) => {
       const field = kind === "banner" ? "banner_url" : "avatar_url"
       const bucketName = kind === "banner" ? "Banners" : "Avatars"
+
+      // Set loading state
+      if (kind === "avatar") setUploadingAvatar(true)
+      if (kind === "banner") setUploadingBanner(true)
+
+      // Optimistic instant UI update
+      if (kind === "avatar") setLocalAvatar(src || "")
+      if (kind === "banner") setLocalBanner(src || "")
+
       try {
         let publicUrl = ""
         if (src) {
           // Convert base64 data_url to Blob/File for Supabase storage upload
           const res = await fetch(src)
           const blob = await res.blob()
-          const filePath = `${data?.id || userId}/${kind}_${Date.now()}.jpg`
+          const filePath = `${data?.id || userId}/${kind}_${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`
 
           const { error: uploadError } = await supabase.storage
             .from(bucketName)
@@ -106,21 +121,30 @@ export default function ProfilePage() {
             .from(bucketName)
             .getPublicUrl(filePath)
 
-          publicUrl = publicData.publicUrl
+          // Add cache-busting timestamp parameter so browser immediately refetches new image
+          publicUrl = `${publicData.publicUrl}?t=${Date.now()}`
         }
 
         let patch = { [field]: publicUrl }
-        // Remove banner_colors since column doesn't exist in Supabase schema cache yet
 
         if (await update(patch)) {
           notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : `${kind === "banner" ? "Banner" : "Avatar"} removed`)
+        } else {
+          // Rollback local state if update failed
+          if (kind === "avatar") setLocalAvatar(null)
+          if (kind === "banner") setLocalBanner(null)
         }
       } catch (err) {
         console.error("Image upload failed:", err)
         notify("Image upload failed")
+        if (kind === "avatar") setLocalAvatar(null)
+        if (kind === "banner") setLocalBanner(null)
+      } finally {
+        if (kind === "avatar") setUploadingAvatar(false)
+        if (kind === "banner") setUploadingBanner(false)
       }
     },
-    [userId, update, notify]
+    [userId, update, notify, data]
   )
 
   const share = useCallback(async () => {
@@ -221,7 +245,14 @@ export default function ProfilePage() {
   if (data === false) return <p className="pt-32 text-center text-white">User not found</p>
 
   // eski komponentlar `avatar` / `banner` kutadi, shuning uchun moslab beramiz
-  const profile = { ...data, avatar: data.avatar_url, banner: data.banner_url }
+  // Use local state if recently changed for instant UI update without waiting for database realtime propagation
+  const profile = {
+    ...data,
+    avatar: localAvatar !== null ? localAvatar : data.avatar_url,
+    banner: localBanner !== null ? localBanner : data.banner_url,
+    uploadingAvatar,
+    uploadingBanner,
+  }
 
   return (
     <div className="min-h-screen bg-background px-4 pb-16 pt-24 text-foreground sm:px-6 lg:px-10">

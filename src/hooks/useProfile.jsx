@@ -1,7 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-// import { collection, query, where, limit, onSnapshot } from "firebase/firestore";
-// import { db } from "@/lib/firebase";
 import { supabase } from "@/lib/supabase";
 
 export function useProfile(publicId) {
@@ -10,7 +8,7 @@ export function useProfile(publicId) {
 
   useEffect(() => {
     if (!publicId) return;
-  
+
     // Fetch initial profile
     const fetchProfile = async () => {
       const { data, error } = await supabase
@@ -18,16 +16,23 @@ export function useProfile(publicId) {
         .select('*')
         .eq('public_id', publicId)
         .single();
-  
-      if (data) setProfile(data);
-      else setProfile(false);
+
+      if (error) {
+        setError(error);
+        setProfile(false);
+      } else if (data) {
+        setProfile(data);
+      } else {
+        setProfile(false);
+      }
     };
-  
+
     fetchProfile();
-  
-    // Realtime subscription
+
+    // Realtime subscription with unique channel per publicId
+    const channelName = `public:profiles:${publicId}_${Date.now()}`;
     const channel = supabase
-      .channel('public:profiles')
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -37,11 +42,16 @@ export function useProfile(publicId) {
           filter: `public_id=eq.${publicId}`,
         },
         (payload) => {
-          setProfile(payload.new);
+          console.log("Realtime profile update received:", payload);
+          if (payload.new) {
+            setProfile(payload.new);
+          }
         }
       )
-      .subscribe();
-  
+      .subscribe((status) => {
+        console.log("Supabase realtime subscription status:", status);
+      });
+
     return () => {
       supabase.removeChannel(channel);
     };

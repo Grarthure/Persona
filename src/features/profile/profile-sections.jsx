@@ -65,6 +65,11 @@ export const ProfileHero = memo(function ProfileHero({
       {/* Banner */}
       <div className="relative aspect-5/2 max-h-85 w-full bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose sm:aspect-4/1">
         {profile.banner && <img src={profile.banner} alt="" className="h-full w-full object-cover" />}
+        {profile.uploadingBanner && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-xs z-10">
+            <div className="h-10 w-10 animate-spin rounded-full border-3 border-white/25 border-t-white"></div>
+          </div>
+        )}
         <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
           <button type="button" onClick={() => bannerInput.current?.click()} className={overlayBtn}>
             <Camera size={14} />
@@ -102,6 +107,11 @@ export const ProfileHero = memo(function ProfileHero({
                 <span className="flex h-full w-full items-center justify-center font-saira-stencil text-5xl text-white sm:text-6xl">
                   {(profile.name[0] || "?").toUpperCase()}
                 </span>
+              )}
+              {profile.uploadingAvatar && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/55 z-10">
+                  <div className="h-8 w-8 animate-spin rounded-full border-3 border-white/25 border-t-white"></div>
+                </div>
               )}
               <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <Camera size={22} />

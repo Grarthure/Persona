@@ -43,6 +43,19 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes slideDownFromTop {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -30px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  --animate-slide-down: slideDownFromTop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @theme inline {

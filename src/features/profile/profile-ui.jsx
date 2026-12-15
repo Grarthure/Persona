@@ -121,7 +121,7 @@ export function Toast({ toast }) {
     <div
       key={toast.id}
       role="status"
-      className="fixed bottom-6 left-1/2 z-110 -translate-x-1/2 rounded-full border border-brand-violet/30 bg-white px-5 py-2.5 text-sm font-medium dark:bg-[#0a0828]"
+      className="fixed top-6 left-1/2 z-110 -translate-x-1/2 rounded-full border border-brand-violet/30 bg-white px-5 py-2.5 text-sm font-medium shadow-2xl dark:bg-[#0a0828] animate-[slideDownFromTop_0.35s_cubic-bezier(0.16,1,0.3,1)_both]"
     >
       {toast.msg}
     </div>
