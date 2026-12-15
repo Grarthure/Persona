@@ -27,19 +27,18 @@ const CROP = {
 }
 
 export const ProfileHero = memo(function ProfileHero({
-  profile, links, followers, following, blocksCount,
+  profile, links, followers = 0, following = 0, blocksCount,
   onSave, onImage, onShare, onNotify, onAddLink, onRemoveLink,
 }) {
   const [editing, setEditing] = useState(false)
   const [linksOpen, setLinksOpen] = useState(false)
-  const [crop, setCrop] = useState(null) // { kind: "banner" | "avatar", src }
+  const [crop, setCrop] = useState(null)
   const bannerInput = useRef(null)
   const avatarInput = useRef(null)
 
-  // Fayl tanlandi -> kichraytirib kesish oynasini ochamiz
   const pick = (kind) => async (e) => {
     const file = e.target.files?.[0]
-    e.target.value = "" // bir xil faylni qayta tanlash mumkin bo'lsin
+    e.target.value = ""
     if (!file) return
     if (!file.type.startsWith("image/")) return onNotify("Please choose an image file")
     try {
@@ -49,176 +48,189 @@ export const ProfileHero = memo(function ProfileHero({
     }
   }
 
-  // Kesish tasdiqlandi -> banner bo'lsa ranglarini ham olamiz (fon yorug'ligi uchun)
-  const saveCrop = async (dataUrl) => {
-    const kind = crop?.kind
-    if (!kind) return
-    const colors = kind === "banner" ? await extractPalette(dataUrl).catch(() => null) : null
-    onImage(kind, dataUrl, colors)
+  const saveCrop = (dataUrl) => {
+    if (!crop) return
+    onImage(crop.kind, dataUrl)
     setCrop(null)
   }
 
   const cfg = crop && CROP[crop.kind]
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828]">
-      {/* Banner */}
-      <div className="relative aspect-5/2 max-h-85 w-full bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose sm:aspect-4/1">
-        {profile.banner && <img src={profile.banner} alt="" className="h-full w-full object-cover" />}
-        {profile.uploadingBanner && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/55 backdrop-blur-xs z-10">
-            <div className="h-10 w-10 animate-spin rounded-full border-3 border-white/25 border-t-white"></div>
-          </div>
-        )}
-        <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={() => bannerInput.current?.click()} className={overlayBtn}>
-            <Camera size={14} />
-            {profile.banner ? "Change" : "Add banner"}
-          </button>
-          {profile.banner && (
-            <>
-              <button type="button" onClick={() => setCrop({ kind: "banner", src: profile.banner })} className={overlayBtn}>
-                <Move size={14} />
-                Adjust
-              </button>
-              <button type="button" aria-label="Remove banner" onClick={() => onImage("banner", "", null)} className={overlayBtn}>
-                <Trash2 size={14} />
-              </button>
-            </>
+    <div className="relative isolate">
+      {/* GLOW: bbannerning xira nusxasi, rasm o'zgarsa rang ham o'zgaradi */}
+      {profile.banner && (
+        <img
+          src={profile.banner}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute -bottom-6 left-6 -z-10 h-3/4 w-[calc(100%-3rem)] object-cover opacity-50 blur-3xl transition-all duration-700"
+        />
+      )}
+
+      <section className="overflow-hidden rounded-2xl border border-brand-violet/20 bg-white dark:border-white/10 dark:bg-[#0a0828]">
+        {/* Banner */}
+        <div className="relative aspect-5/2 max-h-85 w-full bg-linear-to-br from-brand-violet via-brand-blue to-brand-rose sm:aspect-4/1">
+          {profile.banner && <img src={profile.banner} alt="" className="h-full w-full object-cover" />}
+
+          {/* pastki qattiq chiziqni yo'qotadi */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-white to-transparent dark:from-[#0a0828]" />
+
+          {profile.uploadingBanner && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 backdrop-blur-xs">
+              <div className="h-10 w-10 animate-spin rounded-full border-3 border-white/25 border-t-white" />
+            </div>
           )}
-        </div>
-        <input ref={bannerInput} type="file" accept="image/*" hidden onChange={pick("banner")} />
-      </div>
 
-      {/* Banner rangi pastga "oqib tushadi" */}
-      <div className="px-5 pb-7 sm:px-10" style={{ backgroundImage: glowBackground(profile.bannerColors) }}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-          {/* Avatar: bannerning pastki-chap burchagiga chiqib turadi */}
-          <div className="-mt-14 shrink-0 sm:-mt-24">
-            <button
-              type="button"
-              aria-label="Change avatar"
-              onClick={() => avatarInput.current?.click()}
-              className="group relative block h-28 w-28 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue dark:border-[#0a0828] sm:h-40 sm:w-40"
-            >
-              {profile.avatar ? (
-                <img src={profile.avatar} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center font-saira-stencil text-5xl text-white sm:text-6xl">
-                  {(profile.name[0] || "?").toUpperCase()}
-                </span>
-              )}
-              {profile.uploadingAvatar && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/55 z-10">
-                  <div className="h-8 w-8 animate-spin rounded-full border-3 border-white/25 border-t-white"></div>
-                </div>
-              )}
-              <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                <Camera size={22} />
-              </span>
+          <div className="absolute right-3 top-3 z-10 flex flex-wrap justify-end gap-2">
+            <button type="button" onClick={() => bannerInput.current?.click()} className={overlayBtn}>
+              <Camera size={14} />
+              {profile.banner ? "Change" : "Add banner"}
             </button>
-            <input ref={avatarInput} type="file" accept="image/*" hidden onChange={pick("avatar")} />
-          </div>
-
-          {/* Ma'lumotlar: avatar yonida */}
-          <div className="min-w-0 flex-1 sm:pt-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h1 className="truncate text-2xl font-semibold tracking-wide sm:text-3xl">{profile.name}</h1>
-                <p className="text-sm text-muted-foreground">@{profile.username}</p>
-              </div>
-              <div className="flex gap-2">
-                <button type="button" className={primaryBtn} onClick={() => setEditing(true)}>
-                  <Pencil size={15} />
-                  Edit profile
+            {profile.banner && (
+              <>
+                <button type="button" onClick={() => setCrop({ kind: "banner", src: profile.banner })} className={overlayBtn}>
+                  <Move size={14} />
+                  Adjust
                 </button>
-                <button type="button" className={ghostBtn} onClick={onShare} aria-label="Share profile">
-                  <Share2 size={15} />
+                <button type="button" aria-label="Remove banner" onClick={() => onImage("banner", "")} className={overlayBtn}>
+                  <Trash2 size={14} />
                 </button>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
-              {profile.email && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Mail size={13} />
-                  {profile.email}
-                </span>
-              )}
-              {profile.location && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={13} />
-                  {profile.location}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar size={13} />
-                Joined {profile.joined}
-              </span>
-            </div>
-
-            {profile.bio && (
-              <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-foreground/80">
-                {profile.bio}
-              </p>
+              </>
             )}
+          </div>
+          <input ref={bannerInput} type="file" accept="image/*" hidden onChange={pick("banner")} />
+        </div>
 
-            {/* Linklar: pill ko'rinishida */}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {links.map((l) => (
-                <a
-                  key={l.id}
-                  href={`https://${l.url}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-brand-violet/25 bg-white/60 px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
-                >
-                  <Link2 size={12} className="text-brand-violet dark:text-brand-textc" />
-                  {l.label}
-                </a>
-              ))}
+        {/* Ma'lumotlar */}
+        <div className="px-5 pb-7 sm:px-10">
+          <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
+            {/* Avatar */}
+            <div className="-mt-14 shrink-0 sm:-mt-24">
               <button
                 type="button"
-                onClick={() => setLinksOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-dashed border-brand-violet/40 px-3.5 py-1.5 text-xs font-medium text-brand-violet transition-colors hover:bg-brand-violet/10 dark:text-brand-textc"
+                aria-label="Change avatar"
+                onClick={() => avatarInput.current?.click()}
+                className="group relative z-10 block h-28 w-28 cursor-pointer overflow-hidden rounded-full border-4 border-white bg-linear-to-br from-brand-rose via-brand-violet to-brand-blue dark:border-[#0a0828] sm:h-40 sm:w-40"
               >
-                <Plus size={12} />
-                {links.length ? "Edit links" : "Add link"}
+                {profile.avatar ? (
+                  <img src={profile.avatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center font-saira-stencil text-5xl text-white sm:text-6xl">
+                    {(profile.name?.[0] || "?").toUpperCase()}
+                  </span>
+                )}
+                {profile.uploadingAvatar && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55">
+                    <div className="h-8 w-8 animate-spin rounded-full border-3 border-white/25 border-t-white" />
+                  </div>
+                )}
+                <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                  <Camera size={22} />
+                </span>
               </button>
+              <input ref={avatarInput} type="file" accept="image/*" hidden onChange={pick("avatar")} />
             </div>
 
-            <div className="mt-5 flex gap-6 text-sm">
-              {[
-                [followers, "Followers"],
-                [following, "Following"],
-                [blocksCount, "Blocks"],
-              ].map(([n, label]) => (
-                <span key={label}>
-                  <b className="font-semibold tabular-nums">{n}</b> <span className="text-muted-foreground">{label}</span>
+            <div className="min-w-0 flex-1 sm:pt-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h1 className="truncate text-2xl font-semibold tracking-wide sm:text-3xl">{profile.name}</h1>
+                  <p className="text-sm text-muted-foreground">@{profile.username}</p>
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" className={primaryBtn} onClick={() => setEditing(true)}>
+                    <Pencil size={15} />
+                    Edit profile
+                  </button>
+                  <button type="button" className={ghostBtn} onClick={onShare} aria-label="Share profile">
+                    <Share2 size={15} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
+                {profile.email && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mail size={13} />
+                    {profile.email}
+                  </span>
+                )}
+                {profile.location && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={13} />
+                    {profile.location}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar size={13} />
+                  Joined {profile.joined}
                 </span>
-              ))}
+              </div>
+
+              {profile.bio && (
+                <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-relaxed text-foreground/80">
+                  {profile.bio}
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {links.map((l) => (
+                  <a
+                    key={l.id}
+                    href={`https://${l.url}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-brand-violet/25 bg-white/60 px-3.5 py-1.5 text-xs font-medium transition-colors hover:bg-brand-violet/10 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
+                  >
+                    <Link2 size={12} className="text-brand-violet dark:text-brand-textc" />
+                    {l.label}
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setLinksOpen(true)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-dashed border-brand-violet/40 px-3.5 py-1.5 text-xs font-medium text-brand-violet transition-colors hover:bg-brand-violet/10 dark:text-brand-textc"
+                >
+                  <Plus size={12} />
+                  {links.length ? "Edit links" : "Add link"}
+                </button>
+              </div>
+
+              <div className="mt-5 flex gap-6 text-sm">
+                {[
+                  [followers, "Followers"],
+                  [following, "Following"],
+                  [blocksCount, "Blocks"],
+                ].map(([n, label]) => (
+                  <span key={label}>
+                    <b className="font-semibold tabular-nums">{n}</b>{" "}
+                    <span className="text-muted-foreground">{label}</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} onSave={onSave} />}
-      {linksOpen && (
-        <LinksModal links={links} onAdd={onAddLink} onRemove={onRemoveLink} onNotify={onNotify} onClose={() => setLinksOpen(false)} />
-      )}
-      {crop && (
-        <Modal title={cfg.title} onClose={() => setCrop(null)} wide={!cfg.round}>
-          <ImageCropper
-            src={crop.src}
-            aspect={cfg.aspect}
-            outW={cfg.outW}
-            round={cfg.round}
-            onCancel={() => setCrop(null)}
-            onSave={saveCrop}
-          />
-        </Modal>
-      )}
-    </section>
+        {editing && <EditProfileModal profile={profile} onClose={() => setEditing(false)} onSave={onSave} />}
+        {linksOpen && (
+          <LinksModal links={links} onAdd={onAddLink} onRemove={onRemoveLink} onNotify={onNotify} onClose={() => setLinksOpen(false)} />
+        )}
+        {crop && (
+          <Modal title={cfg.title} onClose={() => setCrop(null)} wide={!cfg.round}>
+            <ImageCropper
+              src={crop.src}
+              aspect={cfg.aspect}
+              outW={cfg.outW}
+              round={cfg.round}
+              onCancel={() => setCrop(null)}
+              onSave={saveCrop}
+            />
+          </Modal>
+        )}
+      </section>
+    </div>
   )
 })
 
