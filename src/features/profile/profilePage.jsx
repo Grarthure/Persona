@@ -22,7 +22,7 @@ export default function ProfilePage() {
   // Auth state change listener with proper cleanup
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setViewerId(session?.user?.id ?? null)
+      setViewerId(session?.user?.id ?? null) 
     })
 
     return () => {
@@ -46,20 +46,26 @@ export default function ProfilePage() {
   const update = useCallback(
     async (patch) => {
       try {
-        const { error: updateError } = await supabase
+        console.log("Updating profile public_id:", publicId, "with patch:", patch)
+        const { data: updatedData, error: updateError } = await supabase
           .from("profiles")
           .update({ ...patch, updated_at: new Date().toISOString() })
-          .eq("id", userId)
+          .eq("public_id", publicId)
+          .select()
 
-        if (updateError) throw updateError
+        console.log("Update response:", { updatedData, updateError })
+        if (updateError) {
+          console.error("Supabase update error details:", JSON.stringify(updateError, null, 2))
+          throw updateError
+        }
         return true
       } catch (err) {
-        console.error("Update error:", err)
-        notify("Couldn't save. Try again")
+        console.error("Update error object:", err)
+        notify(`Couldn't save: ${err.message || err.error_description || JSON.stringify(err)}`)
         return false
       }
     },
-    [userId, notify]
+    [publicId, notify]
   )
 
   /* ----- Profile ----- */
@@ -81,29 +87,30 @@ export default function ProfilePage() {
   const changeImage = useCallback(
     async (kind, src, colors) => {
       const field = kind === "banner" ? "banner_url" : "avatar_url"
+      const bucketName = kind === "banner" ? "Banners" : "Avatars"
       try {
         let publicUrl = ""
         if (src) {
           // Convert base64 data_url to Blob/File for Supabase storage upload
           const res = await fetch(src)
           const blob = await res.blob()
-          const filePath = `${userId}/${kind}_${Date.now()}.jpg`
+          const filePath = `${data?.id || userId}/${kind}_${Date.now()}.jpg`
 
           const { error: uploadError } = await supabase.storage
-            .from("user-content")
+            .from(bucketName)
             .upload(filePath, blob, { upsert: true, contentType: "image/jpeg" })
 
           if (uploadError) throw uploadError
 
           const { data: publicData } = supabase.storage
-            .from("user-content")
+            .from(bucketName)
             .getPublicUrl(filePath)
 
           publicUrl = publicData.publicUrl
         }
 
         let patch = { [field]: publicUrl }
-        if (kind === "banner") patch.bannerColors = src ? colors || null : null
+        // Remove banner_colors since column doesn't exist in Supabase schema cache yet
 
         if (await update(patch)) {
           notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : `${kind === "banner" ? "Banner" : "Avatar"} removed`)
