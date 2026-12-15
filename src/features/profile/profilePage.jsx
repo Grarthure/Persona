@@ -14,8 +14,14 @@ export default function ProfilePage() {
   const { profile: data, error, loading } = useProfile(publicId)
 
   // Local state override for immediate optimistic UI update when changing avatar/banner
-  const [localAvatar, setLocalAvatar] = useState(null)
-  const [localBanner, setLocalBanner] = useState(null)
+  const [localAvatar, setLocalAvatar] = useState(() => {
+    if (typeof window !== "undefined") return localStorage.getItem(`profile_avatar_${publicId}`)
+    return null
+  })
+  const [localBanner, setLocalBanner] = useState(() => {
+    if (typeof window !== "undefined") return localStorage.getItem(`profile_banner_${publicId}`)
+    return null
+  })
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const [uploadingBanner, setUploadingBanner] = useState(false)
 
@@ -25,7 +31,19 @@ export default function ProfilePage() {
   const userId = data?.id
   const isOwner = viewerId === userId
 
-  // Auth state change listener with proper cleanup
+  // Agar bazadan data kelsa, local state'larni o'sha bazadagi rasm bilan sinxronlaymiz
+  useEffect(() => {
+    if (data) {
+      if (data.avatar_url && localAvatar !== data.avatar_url) {
+        setLocalAvatar(data.avatar_url)
+        localStorage.setItem(`profile_avatar_${publicId}`, data.avatar_url)
+      }
+      if (data.banner_url && localBanner !== data.banner_url) {
+        setLocalBanner(data.banner_url)
+        localStorage.setItem(`profile_banner_${publicId}`, data.banner_url)
+      }
+    }
+  }, [data, publicId])
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setViewerId(session?.user?.id ?? null)
@@ -99,9 +117,17 @@ export default function ProfilePage() {
       if (kind === "avatar") setUploadingAvatar(true)
       if (kind === "banner") setUploadingBanner(true)
 
-      // Optimistic instant UI update
-      if (kind === "avatar") setLocalAvatar(src || "")
-      if (kind === "banner") setLocalBanner(src || "")
+      // Optimistic instant UI update + localStorage persistence
+      if (kind === "avatar") {
+        setLocalAvatar(src || "")
+        if (src) localStorage.setItem(`profile_avatar_${publicId}`, src)
+        else localStorage.removeItem(`profile_avatar_${publicId}`)
+      }
+      if (kind === "banner") {
+        setLocalBanner(src || "")
+        if (src) localStorage.setItem(`profile_banner_${publicId}`, src)
+        else localStorage.removeItem(`profile_banner_${publicId}`)
+      }
 
       try {
         let publicUrl = ""
@@ -123,16 +149,31 @@ export default function ProfilePage() {
 
           // Add cache-busting timestamp parameter so browser immediately refetches new image
           publicUrl = `${publicData.publicUrl}?t=${Date.now()}`
+
+          // Preload image into browser memory cache immediately so first refresh is instant
+          const img = new Image()
+          img.src = publicUrl
         }
 
         let patch = { [field]: publicUrl }
 
         if (await update(patch)) {
           notify(src ? `${kind === "banner" ? "Banner" : "Avatar"} updated` : `${kind === "banner" ? "Banner" : "Avatar"} removed`)
+          // Update localStorage with final publicUrl so subsequent reloads have the exact Supabase URL immediately
+          if (src) {
+            if (kind === "avatar") localStorage.setItem(`profile_avatar_${publicId}`, publicUrl)
+            if (kind === "banner") localStorage.setItem(`profile_banner_${publicId}`, publicUrl)
+          }
         } else {
           // Rollback local state if update failed
-          if (kind === "avatar") setLocalAvatar(null)
-          if (kind === "banner") setLocalBanner(null)
+          if (kind === "avatar") {
+            setLocalAvatar(null)
+            localStorage.removeItem(`profile_avatar_${publicId}`)
+          }
+          if (kind === "banner") {
+            setLocalBanner(null)
+            localStorage.removeItem(`profile_banner_${publicId}`)
+          }
         }
       } catch (err) {
         console.error("Image upload failed:", err)
